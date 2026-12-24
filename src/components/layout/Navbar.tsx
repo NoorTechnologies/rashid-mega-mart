@@ -96,7 +96,7 @@ export default function Navbar() {
             <Link href="/kits" className="text-sm text-[#202124] hover:text-[#168447]">Grocery Kits</Link>
             
             <Link href="/contact" className="text-sm text-[#202124] hover:text-[#168447]">Contact</Link>
-            <button type="button" onClick={() => setMenuOpen(!menuOpen)} aria-expanded={menuOpen} className="flex items-center gap-2 text-sm text-[#202124] hover:text-[#800020]">More <Menu size={15} /></button>
+            <Link href="/more" className="flex items-center gap-2 text-sm text-[#202124] hover:text-[#800020]">More <Menu size={15} /></Link>
           </nav>
 
           {menuOpen && (
@@ -117,17 +117,15 @@ export default function Navbar() {
         <div className="mx-auto grid max-w-lg grid-cols-5">
           {navigation.map(({ label, href, icon: Icon }) =>
             label === "More" ? (
-              <button
+              <Link
                 key={label}
-                type="button"
-                onClick={() => setMenuOpen(!menuOpen)}
-                aria-expanded={menuOpen}
-                aria-label="Open more menu"
-                className={`relative flex flex-col items-center gap-1 py-1.5 transition ${menuOpen ? "text-[#800020]" : "text-[#686868] hover:text-[#800020]"}`}
+                href="/more"
+                aria-label="More information"
+                className="relative flex flex-col items-center gap-1 py-1.5 text-[#686868] transition hover:text-[#800020]"
               >
                 <Icon size={21} strokeWidth={2} />
                 <span className="text-[10px] font-medium">More</span>
-              </button>
+              </Link>
             ) : (
               <Link key={label} href={href} className="relative flex flex-col items-center gap-1 py-1.5 text-[#686868] transition hover:text-[#168447]">
                 <Icon size={21} strokeWidth={label === "Home" ? 2.5 : 2} className={label === "Home" ? "text-[#168447]" : ""} />
@@ -143,6 +141,7 @@ export default function Navbar() {
     </>
   );
 }
+
 
 
 
