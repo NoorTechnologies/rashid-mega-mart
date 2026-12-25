@@ -59,7 +59,7 @@ export default function CartPage() {
   }
 
   return (
-    <main className="min-h-screen bg-[#FAF7EF] px-4 py-7 pb-16 sm:py-10">
+    <main className="min-h-screen bg-[#FAF7EF] px-4 py-5 pb-12 sm:py-10">
       <div className="mx-auto max-w-5xl">
         <Link
           href="/kits"
@@ -84,7 +84,7 @@ export default function CartPage() {
           </span>
         </div>
 
-        <div className="mt-7 grid items-start gap-6 lg:grid-cols-[1fr_340px]">
+        <div className="mt-5 grid items-start gap-4 sm:gap-6 lg:grid-cols-[1fr_340px]">
           <section className="space-y-3">
             {items.map((cartItem) => {
               const kit = groceryKits.find(
@@ -96,7 +96,7 @@ export default function CartPage() {
               return (
                 <article
                   key={cartItem.kitId}
-                  className="rounded-2xl border border-[#E9E2D5] bg-white p-4 sm:p-5"
+                  className="rounded-2xl border border-[#E9E2D5] bg-white p-3.5 sm:p-5"
                 >
                   <div className="flex flex-wrap items-center justify-between gap-4">
                     <div className="min-w-0 flex-1">
@@ -208,4 +208,5 @@ export default function CartPage() {
     </main>
   );
 }
+
 

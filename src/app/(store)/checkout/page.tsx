@@ -113,7 +113,7 @@ export default function CheckoutPage() {
   }
 
   return (
-    <main className="min-h-screen bg-[#FAF7EF] px-4 py-8 pb-16">
+    <main className="min-h-screen bg-[#FAF7EF] px-4 py-5 pb-12 sm:py-8">
       <div className="mx-auto max-w-5xl">
         <Link
           href="/cart"
@@ -135,10 +135,10 @@ export default function CheckoutPage() {
           </p>
         </div>
 
-        <div className="mt-7 grid items-start gap-6 lg:grid-cols-[1fr_340px]">
+        <div className="mt-5 grid items-start gap-4 sm:gap-6 lg:grid-cols-[1fr_340px]">
           <form
             onSubmit={handleSubmit}
-            className="space-y-5 rounded-2xl border border-[#E9E2D5] bg-white p-5 sm:p-7"
+            className="space-y-4 rounded-2xl border border-[#E9E2D5] bg-white p-4 sm:space-y-5 sm:p-7"
           >
             <section>
               <h2 className="text-lg font-extrabold text-[#202124]">
@@ -328,4 +328,5 @@ export default function CheckoutPage() {
     </main>
   );
 }
+
 

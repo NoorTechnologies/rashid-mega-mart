@@ -310,7 +310,7 @@ export default function MadeByBanner({
       data-revealed={revealed ? "true" : "false"}
       data-celebrating={celebrating ? "true" : "false"}
       className={`sotd-ribbon-stage group relative isolate cursor-pointer overflow-hidden border-y border-[#0E0F12]/15 bg-[#F8F6F1] px-4 text-center sm:px-6 ${
-        compact ? "py-9 sm:py-12" : "py-12 sm:py-18 lg:py-20"
+        compact ? "py-7 sm:py-12" : "py-8 sm:py-16 lg:py-20"
       } ${className}`}
     >
       {/* Celebration Canvas */}
@@ -395,7 +395,7 @@ export default function MadeByBanner({
 
       <div className="relative z-10 mx-auto flex max-w-4xl flex-col items-center">
         {/* Middle Circular Logo with Colorful Ring */}
-        <div className="reveal-mask mb-3.5 flex items-center justify-center sm:mb-5">
+        <div className="reveal-mask mb-3 flex items-center justify-center sm:mb-5">
           <a
             ref={logoLinkRef}
             href={href}
@@ -410,7 +410,7 @@ export default function MadeByBanner({
               transform: `translate3d(${logoOffset.x}px, ${logoOffset.y}px, 0)`,
             }}
             aria-label="Al Noor Technologies"
-            className="logo-glow inline-flex h-16 w-16 items-center justify-center rounded-full bg-gradient-to-tr from-[#800020] via-[#F7C928] to-[#08B9AD] p-[3px] shadow-[0_12px_30px_rgba(8,185,173,0.28)] transition-transform duration-300 hover:scale-105 sm:h-20 sm:w-20"
+            className="logo-glow inline-flex h-14 w-14 items-center justify-center rounded-full bg-gradient-to-tr from-[#800020] via-[#F7C928] to-[#08B9AD] p-[3px] shadow-[0_12px_30px_rgba(8,185,173,0.28)] transition-transform duration-300 hover:scale-105 sm:h-20 sm:w-20"
           >
             <div className="flex h-full w-full items-center justify-center overflow-hidden rounded-full bg-white">
               {!logoError ? (
@@ -431,7 +431,7 @@ export default function MadeByBanner({
 
         {/* Colorful Single-Line Signature Wordmark with Light Black Outline */}
         <div className="reveal-mask w-full">
-          <h2 className="al-noor-colorful mx-auto select-none whitespace-nowrap text-[clamp(1.9rem,7.8vw,5.8rem)] leading-[1.12]">
+          <h2 className="al-noor-colorful mx-auto select-none whitespace-nowrap text-[clamp(1.65rem,7vw,5.8rem)] leading-[1.12]">
             Al Noor Technologies
           </h2>
         </div>
@@ -632,6 +632,7 @@ export default function MadeByBanner({
     </section>
   );
 }
+
 
 
 

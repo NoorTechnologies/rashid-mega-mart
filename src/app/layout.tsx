@@ -1,13 +1,14 @@
 ﻿import type { Metadata } from "next";
-import { Manrope, Instrument_Serif } from "next/font/google";
+import { Comfortaa, Instrument_Serif } from "next/font/google";
 import "./globals.css";
 import Loader from "@/components/layout/Loader";
 import SmoothScrollProvider from "@/components/providers/SmoothScrollProvider";
 
-const manrope = Manrope({
+const comfortaa = Comfortaa({
+  weight: ["400", "500", "600", "700"],
   subsets: ["latin"],
   display: "swap",
-  variable: "--font-manrope",
+  variable: "--font-comfortaa",
 });
 
 const instrumentSerif = Instrument_Serif({
@@ -30,7 +31,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en">
-      <body className={`${manrope.variable} ${instrumentSerif.variable} font-sans antialiased`}>
+      <body className={`${comfortaa.variable} ${instrumentSerif.variable} font-sans antialiased`}>
         <SmoothScrollProvider>
           <Loader />
           {children}
@@ -39,3 +40,6 @@ export default function RootLayout({
     </html>
   );
 }
+
+
+

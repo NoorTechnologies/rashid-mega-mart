@@ -21,14 +21,14 @@ export default async function KitDetailPage({
 
   return (
     <main className="min-h-screen bg-[#FAF7EF]">
-      <div className="mx-auto max-w-6xl px-4 py-6 sm:py-9">
-        <Link href="/kits" className="mb-6 inline-flex items-center gap-2 text-sm font-semibold text-[#686868] hover:text-[#168447]">
+      <div className="mx-auto max-w-6xl px-4 py-5 sm:py-9">
+        <Link href="/kits" className="mb-4 inline-flex items-center gap-2 text-sm font-semibold text-[#686868] hover:text-[#168447]">
           <ArrowLeft size={17} /> Back to Grocery Kits
         </Link>
 
-        <div className="grid gap-7 lg:grid-cols-[0.9fr_1.1fr] lg:gap-12">
+        <div className="grid gap-4 sm:gap-7 lg:grid-cols-[0.9fr_1.1fr] lg:gap-12">
           <section>
-            <div className="flex min-h-[280px] items-center justify-center rounded-2xl border border-[#E9E2D5] bg-white p-8 sm:min-h-[390px]">
+            <div className="flex min-h-[220px] items-center justify-center rounded-2xl border border-[#E9E2D5] bg-white p-5 sm:min-h-[390px] sm:p-8">
               <Image src="/images/logo.png" alt={kit.name} width={220} height={220} priority className="h-40 w-40 object-contain sm:h-52 sm:w-52" />
             </div>
 
@@ -85,3 +85,4 @@ export default async function KitDetailPage({
     </main>
   );
 }
+

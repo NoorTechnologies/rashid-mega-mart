@@ -27,8 +27,8 @@ export default function KitsPage() {
   return (
     <main className="min-h-screen bg-[#FAF7EF] text-[#202124]">
       {/* Compact introduction */}
-      <section className="mx-auto max-w-7xl px-4 pb-8 pt-8 sm:px-6 sm:pb-12 sm:pt-12 lg:px-8">
-        <div className="grid items-center gap-6 md:grid-cols-[1fr_auto]">
+      <section className="mx-auto max-w-7xl px-4 pb-6 pt-6 sm:px-6 sm:pb-12 sm:pt-12 lg:px-8">
+        <div className="grid items-center gap-4 md:gap-6 md:grid-cols-[1fr_auto]">
           <div>
             <p className="mb-3 text-[10px] font-bold uppercase tracking-[0.22em] text-[#168447]">
               RASHID MEGA MART · REWA
@@ -69,10 +69,10 @@ export default function KitsPage() {
       {/* Kits */}
       <section
         id="our-kits"
-        className="border-t border-[#E9E2D5] bg-[#F5F0E6] py-8 sm:py-12"
+        className="border-t border-[#E9E2D5] bg-[#F5F0E6] py-6 sm:py-12"
       >
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="mb-6 flex items-end justify-between gap-3">
+          <div className="mb-4 flex items-end justify-between gap-3">
             <div>
               <p className="mb-2 text-[10px] font-bold uppercase tracking-[0.2em] text-[#168447]">
                 OUR COLLECTION
@@ -86,7 +86,7 @@ export default function KitsPage() {
             </p>
           </div>
 
-          <div className="grid gap-4 md:grid-cols-2">
+          <div className="grid gap-3 md:grid-cols-2">
             {kits.map((kit) => (
               <article
                 key={kit.id}
@@ -164,4 +164,5 @@ export default function KitsPage() {
     </main>
   );
 }
+
 

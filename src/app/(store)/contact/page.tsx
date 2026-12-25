@@ -66,7 +66,7 @@ const benefits = [
 export default function ContactPage() {
   return (
     <main className="min-h-screen overflow-hidden bg-[#FAF7EF] pb-24 text-[#29251F]">
-      <div className="mx-auto max-w-6xl px-4 pb-8 pt-5 sm:px-6 sm:pt-8">
+      <div className="mx-auto max-w-6xl px-4 pb-6 pt-4 sm:px-6 sm:pt-8">
 
         {/* HERO */}
         <section className="mx-auto max-w-xl text-center">
@@ -115,7 +115,7 @@ export default function ContactPage() {
         </section>
 
         {/* CONTACT OPTIONS */}
-        <section className="mx-auto mt-7 grid max-w-4xl gap-3 sm:grid-cols-3">
+        <section className="mx-auto mt-5 grid max-w-4xl gap-3 sm:mt-7 sm:grid-cols-3">
           {contactCards.map((card) => (
             <a
               key={card.title}
@@ -154,7 +154,7 @@ export default function ContactPage() {
         </section>
 
         {/* OWNER */}
-        <section className="mx-auto mt-7 max-w-4xl overflow-hidden rounded-[23px] border border-[#E9DFC9] bg-gradient-to-br from-[#F2EBDD] via-[#F8F4E9] to-[#E9EFE3] p-4 sm:p-6">
+        <section className="mx-auto mt-5 max-w-4xl overflow-hidden sm:mt-7 rounded-[23px] border border-[#E9DFC9] bg-gradient-to-br from-[#F2EBDD] via-[#F8F4E9] to-[#E9EFE3] p-4 sm:p-6">
           <div className="grid items-center gap-5 sm:grid-cols-[140px_1fr]">
             <div className="mx-auto flex size-[112px] items-center justify-center rounded-[25px] border border-white bg-white p-4 shadow-sm sm:size-[130px]">
               <Image
@@ -210,7 +210,7 @@ export default function ContactPage() {
         </section>
 
         {/* WHAT TO EXPECT */}
-        <section className="mx-auto mt-8 max-w-4xl">
+        <section className="mx-auto mt-6 max-w-4xl sm:mt-8">
           <div className="mb-4 text-center">
             <p className="text-[9px] font-black uppercase tracking-[.2em] text-[#9B762D]">
               Shopping made simple
@@ -280,3 +280,4 @@ export default function ContactPage() {
     </main>
   );
 }
+

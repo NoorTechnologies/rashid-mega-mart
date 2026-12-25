@@ -71,7 +71,7 @@ export default function HeroSection() {
   return (
     <section
       ref={heroRef}
-      className="relative isolate overflow-hidden bg-[#FAF7EF] px-5 pb-10 pt-9 sm:px-8 sm:pb-16 sm:pt-14"
+      className="relative isolate overflow-hidden bg-[#FAF7EF] px-4 pb-7 pt-6 sm:px-8 sm:pb-16 sm:pt-14"
     >
       {/* Ambient background */}
       <div className="pointer-events-none absolute -right-32 top-24 -z-10 h-80 w-80 rounded-full bg-[#F7C928]/15 blur-[90px]" />
@@ -86,7 +86,7 @@ export default function HeroSection() {
             </span>
           </div>
 
-          <h1 className="hero-heading mt-6 max-w-4xl text-[2.8rem] font-black leading-[0.99] tracking-[-0.065em] text-[#202124] sm:mt-8 sm:text-6xl lg:text-[5.25rem]">
+          <h1 className="hero-heading mt-4 max-w-4xl text-[clamp(2.15rem,9.5vw,2.8rem)] font-black leading-[0.99] tracking-[-0.065em] text-[#202124] sm:mt-8 sm:text-6xl lg:text-[5.25rem]">
             Everyday needs.
             <br />
             <span className="relative inline-block text-[#800020]">
@@ -107,18 +107,18 @@ export default function HeroSection() {
             </span>
           </h1>
 
-          <p className="hero-description mt-6 max-w-md text-sm leading-7 text-[#686868] sm:text-base sm:leading-8">
+          <p className="hero-description mt-4 max-w-md text-[13px] leading-6 text-[#686868] sm:text-base sm:leading-8">
             Your weekly and monthly grocery essentials, thoughtfully packed
             for your home. Good value, made simple.
           </p>
 
           {/* Branded grocery bag visual */}
-          <div className="relative mt-5 w-full max-w-[470px] sm:mt-8">
+          <div className="relative mt-2 w-full max-w-[390px] sm:mt-8 sm:max-w-[470px]">
             <div className="hero-orbit pointer-events-none absolute left-1/2 top-1/2 aspect-square w-[88%] -translate-x-1/2 -translate-y-1/2 rounded-full border border-dashed border-[#800020]/15" />
 
             <div className="pointer-events-none absolute left-1/2 top-1/2 -z-10 h-[72%] w-[72%] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[#F7C928]/20 blur-[55px]" />
 
-            <div className="hero-bag relative z-10 mx-auto aspect-[1/1.04] w-full max-w-[410px]">
+            <div className="hero-bag relative z-10 mx-auto aspect-[1/0.88] w-full max-w-[340px] sm:aspect-[1/1.04] sm:max-w-[410px]">
               <Image
                 src="/images/Rashid%20Mega%20Mart%20Grocery%20Bag.png"
                 alt="Rashid Mega Mart branded grocery bag filled with grocery essentials"
@@ -163,10 +163,10 @@ export default function HeroSection() {
             </div>
           </div>
 
-          <div className="hero-actions mt-3 flex w-full flex-col gap-3 sm:w-auto sm:flex-row">
+          <div className="hero-actions mt-1 flex w-full flex-col gap-3 sm:w-auto sm:flex-row">
             <Link
               href="/kits"
-              className="group inline-flex min-h-14 w-full items-center justify-center gap-3 rounded-full bg-[#800020] px-8 text-sm font-bold text-white shadow-[0_10px_28px_rgba(128,0,32,0.2)] transition-all duration-300 hover:-translate-y-1 hover:bg-[#650019] sm:w-auto"
+              className="group inline-flex min-h-12 w-full sm:min-h-14 items-center justify-center gap-3 rounded-full bg-[#800020] px-8 text-sm font-bold text-white shadow-[0_10px_28px_rgba(128,0,32,0.2)] transition-all duration-300 hover:-translate-y-1 hover:bg-[#650019] sm:w-auto"
             >
               Explore Grocery Kits
               <ArrowRight className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1" />
@@ -176,7 +176,7 @@ export default function HeroSection() {
               href="https://wa.me/918962531603"
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex min-h-14 w-full items-center justify-center gap-2 rounded-full border border-[#168447]/25 bg-white/80 px-8 text-sm font-bold text-[#106B38] transition-all duration-300 hover:-translate-y-1 hover:border-[#168447] hover:bg-white sm:w-auto"
+              className="inline-flex min-h-12 w-full sm:min-h-14 items-center justify-center gap-2 rounded-full border border-[#168447]/25 bg-white/80 px-8 text-sm font-bold text-[#106B38] transition-all duration-300 hover:-translate-y-1 hover:border-[#168447] hover:bg-white sm:w-auto"
             >
               <Image
                 src="/Whatsapp-3d.svg"
@@ -189,7 +189,7 @@ export default function HeroSection() {
             </a>
           </div>
 
-          <div className="mt-9 flex items-center gap-2 text-[10px] font-semibold tracking-[0.16em] text-[#800020]/65">
+          <div className="mt-6 flex items-center gap-2 text-[10px] font-semibold tracking-[0.16em] text-[#800020]/65">
             <ArrowDown className="h-3.5 w-3.5" />
             <span>DISCOVER MORE</span>
           </div>
@@ -198,5 +198,6 @@ export default function HeroSection() {
     </section>
   );
 }
+
 
 

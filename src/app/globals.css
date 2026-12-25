@@ -1,7 +1,7 @@
 ﻿@import "tailwindcss";
 
 @theme inline {
-  --font-sans: var(--font-manrope);
+  --font-sans: var(--font-comfortaa);
 }
 
 :root {
@@ -22,5 +22,10 @@ body {
   margin: 0;
   background: var(--background);
   color: var(--foreground);
-  font-family: var(--font-manrope), sans-serif;
+  font-family: var(--font-comfortaa), sans-serif;
+  font-weight: 500;
 }
+
+
+
+
