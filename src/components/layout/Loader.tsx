@@ -5,18 +5,47 @@ import { useLayoutEffect, useRef } from "react";
 import gsap from "gsap";
 import { usePathname } from "next/navigation";
 
-export const LOADER_COMPLETE_EVENT = "rmm:loader-complete";
+const LOADER_COMPLETE_EVENT = "rmm:loader-complete";
 
 const LOADER_SESSION_KEY = "rmm-loader-completed-v1";
+const FAILSAFE_TIMEOUT_MS = 5200;
+
+const LOADER_CONFIG = {
+  progressGlideFastSec: 1.1,
+  progressGlideSlowSec: 3.1,
+  progressCapReady: 98,
+  progressCapPending: 92,
+  curtainCloseMobile: 0.76,
+  curtainCloseDesktop: 0.9,
+  curtainOpenMobile: 1.05,
+  curtainOpenDesktop: 1.26,
+} as const;
+
+function safeGetSession(key: string): string | null {
+  try {
+    return window.sessionStorage.getItem(key);
+  } catch {
+    return null;
+  }
+}
+
+function safeSetSession(key: string, value: string): void {
+  try {
+    window.sessionStorage.setItem(key, value);
+  } catch {
+    // Ignore storage quota / privacy mode errors
+  }
+}
 
 function markLoaderComplete() {
-  sessionStorage.setItem(LOADER_SESSION_KEY, "true");
+  safeSetSession(LOADER_SESSION_KEY, "true");
   document.documentElement.dataset.loaderReady = "true";
   window.dispatchEvent(new CustomEvent(LOADER_COMPLETE_EVENT));
 }
 
 export default function Loader() {
   const pathname = usePathname();
+
   const overlayRef = useRef<HTMLDivElement>(null);
   const centerRef = useRef<HTMLDivElement>(null);
   const logoRef = useRef<HTMLDivElement>(null);
@@ -33,6 +62,8 @@ export default function Loader() {
   const leftCurtainRef = useRef<HTMLDivElement>(null);
   const rightCurtainRef = useRef<HTMLDivElement>(null);
   const seamGlowRef = useRef<HTMLDivElement>(null);
+
+  const gsapContextRef = useRef<gsap.Context | null>(null);
 
   useLayoutEffect(() => {
     const overlay = overlayRef.current;
@@ -55,8 +86,7 @@ export default function Loader() {
       return;
     }
 
-    // Skip the cinematic loader after its first completed run in this tab session.
-    if (sessionStorage.getItem(LOADER_SESSION_KEY) === "true") {
+    if (safeGetSession(LOADER_SESSION_KEY) === "true") {
       gsap.set(overlay, {
         autoAlpha: 0,
         visibility: "hidden",
@@ -67,57 +97,67 @@ export default function Loader() {
       return;
     }
 
-    const reducedMotion = window.matchMedia(
+    const prefersReducedMotion = window.matchMedia(
       "(prefers-reduced-motion: reduce)"
     ).matches;
 
-    if (reducedMotion) {
+    if (prefersReducedMotion) {
       gsap.set(overlay, {
         autoAlpha: 0,
-        pointerEvents: "none",
         visibility: "hidden",
+        pointerEvents: "none",
       });
       markLoaderComplete();
       return;
     }
 
     const isMobile = window.matchMedia("(max-width: 639px)").matches;
-    const lowCores =
-      typeof navigator !== "undefined" &&
-      typeof navigator.hardwareConcurrency === "number" &&
-      navigator.hardwareConcurrency <= 4;
+    const isLowPower =
+      isMobile ||
+      (typeof navigator !== "undefined" &&
+        typeof navigator.hardwareConcurrency === "number" &&
+        navigator.hardwareConcurrency <= 4);
 
     let pageReady = document.readyState === "complete";
     let introComplete = false;
     let exitStarted = false;
+    let disposed = false;
 
     const progressState = { value: 0 };
-    const setProgressVisual = (val: number) => {
-      const clamped = Math.max(0, Math.min(100, val));
-      const rounded = Math.round(clamped);
-      counterEl.textContent = `${String(rounded).padStart(2, "0")}%`;
-      gsap.set(progress, { scaleX: clamped / 100, force3D: true });
+    const setProgressVisual = (value: number) => {
+      const clamped = Math.max(0, Math.min(100, value));
+      counterEl.textContent = `${String(Math.round(clamped)).padStart(2, "0")}%`;
+      gsap.set(progress, {
+        scaleX: clamped / 100,
+        transformOrigin: "left center",
+        force3D: true,
+      });
     };
 
-    // eslint-disable-next-line prefer-const
-    let context: gsap.Context;
     let progressTween: gsap.core.Tween | undefined;
     let exitTimeline: gsap.core.Timeline | undefined;
     const ambientTweens: gsap.core.Tween[] = [];
 
     const finishLoader = () => {
-      if (!pageReady || !introComplete || exitStarted || !context) return;
+      if (disposed || !pageReady || !introComplete || exitStarted) return;
+      const ctx = gsapContextRef.current;
+      if (!ctx) return;
 
       exitStarted = true;
       progressTween?.kill();
 
-      context.add("playCurtainExit", () => {
-        const curtainCloseDuration = isMobile ? 0.78 : 0.92;
-        const curtainOpenDuration = isMobile ? 1.08 : 1.3;
+      ctx.add(() => {
+        const closeDur = isMobile
+          ? LOADER_CONFIG.curtainCloseMobile
+          : LOADER_CONFIG.curtainCloseDesktop;
+        const openDur = isMobile
+          ? LOADER_CONFIG.curtainOpenMobile
+          : LOADER_CONFIG.curtainOpenDesktop;
 
         exitTimeline = gsap.timeline({
           defaults: { force3D: true },
           onComplete: () => {
+            if (disposed) return;
             gsap.set(overlay, {
               autoAlpha: 0,
               visibility: "hidden",
@@ -128,115 +168,78 @@ export default function Loader() {
         });
 
         exitTimeline
-          // 1. Smoothly finish progress from current value to 100%
           .to(progressState, {
             value: 100,
-            duration: 0.36,
+            duration: 0.34,
             ease: "power2.out",
             onUpdate: () => setProgressVisual(progressState.value),
           })
-
-          // 2. Cleanly disperse header, footer & center branding
           .to(
-            headerRef.current,
-            { y: -14, autoAlpha: 0, duration: 0.38, ease: "power2.in" },
-            "-=0.12"
-          )
-          .to(
-            footerRef.current,
-            { y: 14, autoAlpha: 0, duration: 0.38, ease: "power2.in" },
-            "<"
+            [headerRef.current, footerRef.current],
+            {
+              autoAlpha: 0,
+              y: (i) => (i === 0 ? -12 : 12),
+              duration: 0.35,
+              ease: "power2.in",
+            },
+            "-=0.14"
           )
           .to(
             center,
             {
-              y: isMobile ? -20 : -30,
+              y: isMobile ? -18 : -28,
               scale: isMobile ? 0.96 : 0.94,
               autoAlpha: 0,
-              duration: 0.45,
+              duration: 0.42,
               ease: "power3.inOut",
             },
             "<"
           )
-
-          // 3. Bring both velvet curtains smoothly together
           .set([leftCurtain, rightCurtain], { autoAlpha: 1 })
           .fromTo(
             leftCurtain,
-            {
-              xPercent: -102,
-              scaleX: isMobile ? 1.02 : 1.06,
-              transformOrigin: "left center",
-            },
-            {
-              xPercent: 0,
-              scaleX: 1,
-              duration: curtainCloseDuration,
-              ease: "expo.inOut",
-            },
-            "-=0.22"
+            { xPercent: -101, transformOrigin: "left center" },
+            { xPercent: 0, duration: closeDur, ease: "expo.inOut" },
+            "-=0.2"
           )
           .fromTo(
             rightCurtain,
-            {
-              xPercent: 102,
-              scaleX: isMobile ? 1.02 : 1.06,
-              transformOrigin: "right center",
-            },
-            {
-              xPercent: 0,
-              scaleX: 1,
-              duration: curtainCloseDuration,
-              ease: "expo.inOut",
-            },
+            { xPercent: 101, transformOrigin: "right center" },
+            { xPercent: 0, duration: closeDur, ease: "expo.inOut" },
             "<"
           )
-
-          // 4. Golden seam light pulse where curtains meet
           .fromTo(
             seamGlow,
             { autoAlpha: 0, scaleY: 0.25 },
-            { autoAlpha: 1, scaleY: 1, duration: 0.28, ease: "power2.out" },
-            "-=0.12"
+            { autoAlpha: 1, scaleY: 1, duration: 0.26, ease: "power2.out" },
+            "-=0.1"
           )
-          .to(seamGlow, {
-            autoAlpha: 0,
-            duration: 0.24,
-            ease: "power2.in",
-          })
-
-          // 5. Drop cream background once fully closed
+          .to(seamGlow, { autoAlpha: 0, duration: 0.22, ease: "power2.in" })
           .set(overlay, { backgroundColor: "transparent" })
-
-          // 6. Grand parting reveal
           .to(leftCurtain, {
-            xPercent: -105,
-            scaleX: isMobile ? 0.99 : 0.96,
-            duration: curtainOpenDuration,
+            xPercent: -103,
+            duration: openDur,
             ease: "power4.inOut",
           })
           .to(
             rightCurtain,
             {
-              xPercent: 105,
-              scaleX: isMobile ? 0.99 : 0.96,
-              duration: curtainOpenDuration,
+              xPercent: 103,
+              duration: openDur,
               ease: "power4.inOut",
             },
             "<"
           );
       });
-
-      context.playCurtainExit();
     };
 
-    const handleLoad = () => {
+    const markReadyAndFinish = () => {
       pageReady = true;
       if (!exitStarted && progressTween) {
         progressTween.kill();
         progressTween = gsap.to(progressState, {
-          value: 98,
-          duration: 0.45,
+          value: LOADER_CONFIG.progressCapReady,
+          duration: 0.4,
           ease: "power2.out",
           onUpdate: () => setProgressVisual(progressState.value),
           onComplete: finishLoader,
@@ -246,11 +249,16 @@ export default function Loader() {
       }
     };
 
+    const failsafeTimer = window.setTimeout(
+      markReadyAndFinish,
+      FAILSAFE_TIMEOUT_MS
+    );
+
     if (!pageReady) {
-      window.addEventListener("load", handleLoad, { once: true });
+      window.addEventListener("load", markReadyAndFinish, { once: true });
     }
 
-    context = gsap.context(() => {
+    const ctx = gsap.context(() => {
       gsap.set(overlay, {
         autoAlpha: 1,
         visibility: "visible",
@@ -261,20 +269,23 @@ export default function Loader() {
       gsap.set([leftCurtain, rightCurtain, seamGlow], { autoAlpha: 0 });
       setProgressVisual(0);
 
-      // Continuous, non-stalling progress glide up to 92% (or 98% if already loaded)
-      const targetBeforeExit = pageReady ? 98 : 92;
+      const initialCap = pageReady
+        ? LOADER_CONFIG.progressCapReady
+        : LOADER_CONFIG.progressCapPending;
+
       progressTween = gsap.to(progressState, {
-        value: targetBeforeExit,
-        duration: pageReady ? 1.15 : 3.2,
+        value: initialCap,
+        duration: pageReady
+          ? LOADER_CONFIG.progressGlideFastSec
+          : LOADER_CONFIG.progressGlideSlowSec,
         ease: "power1.out",
         onUpdate: () => setProgressVisual(progressState.value),
       });
 
-      // Ambient breathing aura (lighter on low-core mobile devices)
-      if (auraRef.current && !lowCores) {
+      if (auraRef.current && !isLowPower) {
         ambientTweens.push(
           gsap.to(auraRef.current, {
-            scale: 1.14,
+            scale: 1.12,
             opacity: 0.92,
             duration: 3.6,
             repeat: -1,
@@ -285,12 +296,11 @@ export default function Loader() {
         );
       }
 
-      // Outer & inner counter-rotating orbital rings
       if (ringRef.current) {
         ambientTweens.push(
           gsap.to(ringRef.current, {
             rotation: 360,
-            duration: isMobile ? 34 : 28,
+            duration: isMobile ? 36 : 28,
             repeat: -1,
             ease: "none",
             force3D: true,
@@ -298,7 +308,7 @@ export default function Loader() {
         );
       }
 
-      if (innerRingRef.current && !lowCores) {
+      if (innerRingRef.current && !isLowPower) {
         ambientTweens.push(
           gsap.to(innerRingRef.current, {
             rotation: -360,
@@ -310,7 +320,6 @@ export default function Loader() {
         );
       }
 
-      // Cinematic editorial intro
       const intro = gsap.timeline({
         defaults: { ease: "power4.out", force3D: true },
         onComplete: () => {
@@ -322,8 +331,8 @@ export default function Loader() {
       if (headerRef.current) {
         intro.fromTo(
           headerRef.current,
-          { autoAlpha: 0, y: -12 },
-          { autoAlpha: 1, y: 0, duration: 0.75 },
+          { autoAlpha: 0, y: -10 },
+          { autoAlpha: 1, y: 0, duration: 0.7 },
           0
         );
       }
@@ -331,14 +340,8 @@ export default function Loader() {
       if (logoRef.current) {
         intro.fromTo(
           logoRef.current,
-          { autoAlpha: 0, scale: isMobile ? 1.1 : 1.16, y: 20 },
-          {
-            autoAlpha: 1,
-            scale: 1,
-            y: 0,
-            duration: 1.1,
-            ease: "expo.out",
-          },
+          { autoAlpha: 0, scale: isMobile ? 1.08 : 1.14, y: 18 },
+          { autoAlpha: 1, scale: 1, y: 0, duration: 1.05, ease: "expo.out" },
           0.08
         );
       }
@@ -346,15 +349,15 @@ export default function Loader() {
       if (titleRef.current) {
         intro.fromTo(
           titleRef.current,
-          { yPercent: 112, skewY: isMobile ? 1.5 : 3 },
+          { yPercent: 112, skewY: isMobile ? 1 : 2.5 },
           {
             yPercent: 0,
             skewY: 0,
-            duration: 0.9,
+            duration: 0.85,
             ease: "expo.out",
             clearProps: "transform",
           },
-          0.3
+          0.26
         );
       }
 
@@ -364,20 +367,20 @@ export default function Loader() {
           { yPercent: 112 },
           {
             yPercent: 0,
-            duration: 0.78,
+            duration: 0.75,
             ease: "power4.out",
             clearProps: "transform",
           },
-          0.44
+          0.4
         );
       }
 
       if (progressWrapRef.current) {
         intro.fromTo(
           progressWrapRef.current,
-          { autoAlpha: 0, y: 12 },
-          { autoAlpha: 1, y: 0, duration: 0.65 },
-          0.56
+          { autoAlpha: 0, y: 10 },
+          { autoAlpha: 1, y: 0, duration: 0.6 },
+          0.52
         );
       }
 
@@ -385,18 +388,23 @@ export default function Loader() {
         intro.fromTo(
           footerRef.current,
           { autoAlpha: 0, y: 10 },
-          { autoAlpha: 1, y: 0, duration: 0.68 },
-          0.56
+          { autoAlpha: 1, y: 0, duration: 0.65 },
+          0.52
         );
       }
     }, overlay);
 
+    gsapContextRef.current = ctx;
+
     return () => {
-      window.removeEventListener("load", handleLoad);
+      disposed = true;
+      window.clearTimeout(failsafeTimer);
+      window.removeEventListener("load", markReadyAndFinish);
       progressTween?.kill();
       exitTimeline?.kill();
       ambientTweens.forEach((tween) => tween.kill());
-      context.revert();
+      ctx.revert();
+      gsapContextRef.current = null;
     };
   }, [pathname]);
 
@@ -404,13 +412,16 @@ export default function Loader() {
     <div
       ref={overlayRef}
       role="status"
+      aria-live="polite"
       aria-label="Loading Rashid Mega Mart"
-      className="fixed inset-0 z-[9999] flex h-dvh w-screen touch-none overscroll-none flex-col justify-between overflow-hidden bg-[#FAF7EF] text-[#202124] will-change-[opacity]"
+      className="fixed inset-0 z-[9999] flex h-dvh w-screen touch-none overscroll-none flex-col justify-between overflow-hidden bg-[#FAF7EF] text-[#202124]"
     >
-      {/* Subtle luxury editorial grain texture */}
+      <span className="sr-only">Loading Rashid Mega Mart storefront</span>
+
+      {/* Desktop-only editorial grain (saves mobile GPU) */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 opacity-[0.03] mix-blend-multiply"
+        className="pointer-events-none absolute inset-0 hidden opacity-[0.03] mix-blend-multiply sm:block"
         style={{
           backgroundImage: `url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")`,
         }}
@@ -420,7 +431,7 @@ export default function Loader() {
       <div
         ref={auraRef}
         aria-hidden="true"
-        className="pointer-events-none absolute left-1/2 top-1/2 size-[260px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[radial-gradient(circle,rgba(247,201,40,0.32),rgba(128,0,32,0.13)_48%,transparent_72%)] blur-2xl will-change-transform sm:size-[540px] sm:blur-3xl"
+        className="pointer-events-none absolute left-1/2 top-1/2 size-[260px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[radial-gradient(circle,rgba(247,201,40,0.32),rgba(128,0,32,0.13)_48%,transparent_72%)] blur-2xl sm:size-[540px] sm:blur-3xl"
       />
 
       {/* Header */}
@@ -428,11 +439,14 @@ export default function Loader() {
         ref={headerRef}
         className="relative z-10 flex items-center justify-between px-5 pt-[max(1.125rem,env(safe-area-inset-top))] pb-3 sm:px-10 sm:py-7 lg:px-16"
       >
-        <span className="text-[8.5px] font-bold tracking-[2px] text-[#800020] sm:text-[10px] sm:tracking-[2.8px]">
-          EVERYDAY ESSENTIALS
-        </span>
+        <div className="flex items-center gap-2.5">
+          <span className="h-px w-5 bg-[#800020]/50" />
+          <span className="text-[8.5px] font-bold tracking-[2px] text-[#800020] sm:text-[10px] sm:tracking-[2.8px]">
+            SOTD EDITION · ESSENTIALS
+          </span>
+        </div>
 
-        <span className="rounded-full border border-[#800020]/20 bg-[#FAF7EF]/80 px-3 py-1 text-[8.5px] font-bold tracking-[1.6px] text-[#800020] sm:px-3.5 sm:py-1.5 sm:text-[9px] sm:tracking-[2px]">
+        <span className="rounded-full border border-[#800020]/20 bg-[#FAF7EF]/85 px-3 py-1 text-[8.5px] font-bold tracking-[1.6px] text-[#800020] sm:px-3.5 sm:py-1.5 sm:text-[9px] sm:tracking-[2px]">
           REWA, MP
         </span>
       </header>
@@ -441,24 +455,21 @@ export default function Loader() {
       <main className="relative z-10 flex flex-1 items-center justify-center px-5 py-4 sm:py-8">
         <div
           ref={centerRef}
-          className="flex w-full max-w-md flex-col items-center text-center will-change-transform"
+          className="flex w-full max-w-md flex-col items-center text-center"
         >
           <div className="relative mb-7 flex items-center justify-center sm:mb-9">
-            {/* Outer dashed orbital ring */}
             <div
               ref={ringRef}
-              className="absolute size-40 rounded-full border border-dashed border-[#800020]/28 shadow-[0_0_28px_rgba(247,201,40,0.14)] will-change-transform sm:size-60"
+              className="absolute size-40 rounded-full border border-dashed border-[#800020]/28 shadow-[0_0_28px_rgba(247,201,40,0.14)] sm:size-60"
             />
-
-            {/* Inner subtle counter-rotating ring */}
             <div
               ref={innerRingRef}
-              className="absolute size-36 rounded-full border border-[#F7C928]/55 will-change-transform sm:size-52"
+              className="absolute hidden size-52 rounded-full border border-[#F7C928]/55 sm:block"
             />
 
             <div
               ref={logoRef}
-              className="relative flex size-28 items-center justify-center rounded-full bg-white/95 p-3.5 shadow-[0_18px_45px_rgba(128,0,32,0.14)] ring-1 ring-[#F7C928]/80 will-change-transform sm:size-40 sm:p-5"
+              className="relative flex size-28 items-center justify-center rounded-full bg-white/95 p-3.5 shadow-[0_18px_45px_rgba(128,0,32,0.14)] ring-1 ring-[#F7C928]/80 sm:size-40 sm:p-5"
             >
               <Image
                 src="/images/logo.png"
@@ -472,18 +483,17 @@ export default function Loader() {
           </div>
 
           <h1 className="overflow-hidden text-[1.75rem] leading-[1.08] font-extrabold tracking-[-0.04em] text-[#800020] sm:text-5xl">
-            <span ref={titleRef} className="block will-change-transform">
+            <span ref={titleRef} className="block">
               Rashid Mega Mart
             </span>
           </h1>
 
           <p className="mt-2.5 overflow-hidden text-[10px] font-semibold uppercase tracking-[0.16em] text-[#686868] sm:mt-3 sm:text-sm sm:tracking-[0.24em]">
-            <span ref={taglineRef} className="block will-change-transform">
+            <span ref={taglineRef} className="block">
               Everyday essentials. Made simpler.
             </span>
           </p>
 
-          {/* Luxury Progress + Real Counter */}
           <div
             ref={progressWrapRef}
             className="mt-8 flex w-full max-w-[15.5rem] items-center gap-3 sm:mt-11 sm:max-w-[18rem] sm:gap-3.5"
@@ -491,7 +501,7 @@ export default function Loader() {
             <div className="h-[2.5px] flex-1 overflow-hidden rounded-full bg-[#E6DFD0]">
               <div
                 ref={progressRef}
-                className="h-full w-full rounded-full bg-gradient-to-r from-[#F7C928] via-[#A32642] to-[#800020] will-change-transform"
+                className="h-full w-full origin-left rounded-full bg-gradient-to-r from-[#F7C928] via-[#A32642] to-[#800020]"
               />
             </div>
 
@@ -519,18 +529,18 @@ export default function Loader() {
         </span>
       </footer>
 
-      {/* CENTER GOLDEN SEAM GLOW */}
+      {/* Center golden seam glow */}
       <div
         ref={seamGlowRef}
         aria-hidden="true"
-        className="pointer-events-none invisible absolute inset-y-0 left-1/2 z-40 w-[2.5px] -translate-x-1/2 bg-gradient-to-b from-transparent via-[#F7C928] to-transparent shadow-[0_0_24px_4px_rgba(247,201,40,0.75)] will-change-transform"
+        className="pointer-events-none invisible absolute inset-y-0 left-1/2 z-40 w-[2.5px] -translate-x-1/2 bg-gradient-to-b from-transparent via-[#F7C928] to-transparent shadow-[0_0_24px_4px_rgba(247,201,40,0.75)]"
       />
 
-      {/* LEFT VELVET CURTAIN */}
+      {/* Left velvet curtain */}
       <div
         ref={leftCurtainRef}
         aria-hidden="true"
-        className="pointer-events-none invisible absolute inset-y-0 left-0 z-30 w-[52%] overflow-hidden bg-[repeating-linear-gradient(90deg,#2F0010_0%,#800020_8%,#4E0017_16%,#A32642_23%,#530017_31%,#800020_42%,#340012_50%)] shadow-[inset_-20px_0_40px_rgba(15,0,6,0.6)] will-change-transform sm:w-[51.5%] sm:shadow-[inset_-28px_0_55px_rgba(15,0,6,0.65)]"
+        className="pointer-events-none invisible absolute inset-y-0 left-0 z-30 w-[52%] overflow-hidden bg-[repeating-linear-gradient(90deg,#2F0010_0%,#800020_8%,#4E0017_16%,#A32642_23%,#530017_31%,#800020_42%,#340012_50%)] shadow-[inset_-20px_0_40px_rgba(15,0,6,0.6)] sm:w-[51.5%] sm:shadow-[inset_-28px_0_55px_rgba(15,0,6,0.65)]"
       >
         <div className="absolute inset-y-0 right-0 w-[2.5px] bg-gradient-to-b from-[#F7C928]/15 via-[#F7C928] to-[#F7C928]/15 shadow-[0_0_20px_rgba(247,201,40,0.55)]" />
         <div className="absolute inset-y-0 right-4 w-px bg-white/10 sm:right-5" />
@@ -539,11 +549,11 @@ export default function Loader() {
         <div className="absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-black/35 to-transparent sm:h-20" />
       </div>
 
-      {/* RIGHT VELVET CURTAIN */}
+      {/* Right velvet curtain */}
       <div
         ref={rightCurtainRef}
         aria-hidden="true"
-        className="pointer-events-none invisible absolute inset-y-0 right-0 z-30 w-[52%] overflow-hidden bg-[repeating-linear-gradient(90deg,#2F0010_0%,#800020_8%,#4E0017_16%,#A32642_23%,#530017_31%,#800020_42%,#340012_50%)] shadow-[inset_20px_0_40px_rgba(15,0,6,0.6)] will-change-transform sm:w-[51.5%] sm:shadow-[inset_28px_0_55px_rgba(15,0,6,0.65)]"
+        className="pointer-events-none invisible absolute inset-y-0 right-0 z-30 w-[52%] overflow-hidden bg-[repeating-linear-gradient(90deg,#2F0010_0%,#800020_8%,#4E0017_16%,#A32642_23%,#530017_31%,#800020_42%,#340012_50%)] shadow-[inset_20px_0_40px_rgba(15,0,6,0.6)] sm:w-[51.5%] sm:shadow-[inset_28px_0_55px_rgba(15,0,6,0.65)]"
       >
         <div className="absolute inset-y-0 left-0 w-[2.5px] bg-gradient-to-b from-[#F7C928]/15 via-[#F7C928] to-[#F7C928]/15 shadow-[0_0_20px_rgba(247,201,40,0.55)]" />
         <div className="absolute inset-y-0 left-4 w-px bg-white/10 sm:left-5" />
@@ -554,5 +564,3 @@ export default function Loader() {
     </div>
   );
 }
-
-

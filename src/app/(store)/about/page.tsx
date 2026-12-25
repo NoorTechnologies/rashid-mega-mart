@@ -1,392 +1,553 @@
 ﻿"use client";
 
+import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { useEffect, useRef } from "react";
-import gsap from "gsap";
+import { gsap } from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
 import {
-  ArrowDown,
   ArrowRight,
   ArrowUpRight,
-  Heart,
-  ShieldCheck,
-  ShoppingBag,
-  Truck,
+  CheckCircle2,
   MapPin,
-  PackageCheck,
-  Sparkles,
+  MessageCircle,
+  Phone,
+  ShieldCheck,
+  Store,
 } from "lucide-react";
 
-const values = [
+gsap.registerPlugin(ScrollTrigger);
+
+const WHATSAPP_URL = `https://wa.me/918962531603?text=${encodeURIComponent(
+  "Namaste Rashid Mega Mart, I want to know more about your monthly grocery kits."
+)}`;
+const PHONE_HREF = "tel:+918962531603";
+const STORE_MAP_URL = "https://maps.app.goo.gl/peGoceS36ZfBqKsdA";
+const STORE_MAP_EMBED_URL =
+  "https://www.google.com/maps?q=Ghoghar,+Rewa,+Madhya+Pradesh&output=embed";
+
+const kitModes = [
   {
-    number: "01",
-    title: "Everyday value",
-    description:
-      "Thoughtfully selected grocery essentials and practical kits that make everyday shopping simpler.",
-    icon: ShoppingBag,
+    id: "saver",
+    label: "Saver",
+    fit: "1–2 people",
+    summary:
+      "Core atta, rice, dal, oil, and masalas sized for smaller monthly refills.",
   },
   {
-    number: "02",
-    title: "Packed with care",
-    description:
-      "We believe the little details matter. Every order deserves attention, care and responsibility.",
-    icon: Heart,
+    id: "family",
+    label: "Family",
+    fit: "3–5 members",
+    summary:
+      "Balanced staples paired with Bikaner snacks and daily kitchen essentials.",
   },
   {
-    number: "03",
-    title: "Local connection",
-    description:
-      "A neighbourhood-focused store built around the everyday needs of families in Rewa.",
-    icon: MapPin,
+    id: "joint",
+    label: "Joint",
+    fit: "Larger homes",
+    summary:
+      "Higher-volume sacks and household packs coordinated in one WhatsApp thread.",
+  },
+] as const;
+
+const differentiators = [
+  {
+    code: "01",
+    title: "Bikaner distribution connection",
+    detail:
+      "Grounded in wholesale/distribution familiarity, not just third-party resale guesswork.",
+  },
+  {
+    code: "02",
+    title: "Monthly grocery kits",
+    detail:
+      "Built around repeat household lists so you do not rebuild a cart every month.",
+  },
+  {
+    code: "03",
+    title: "Direct WhatsApp ordering",
+    detail:
+      "Confirm items, quantities, and delivery slots with the actual Ghoghar counter.",
+  },
+  {
+    code: "04",
+    title: "COD & UPI on delivery",
+    detail:
+      "Pay at the doorstep once staples arrive — no forced advance checkout.",
   },
 ];
 
-export default function AboutPage() {
-  const pageRef = useRef<HTMLElement>(null);
+const serveSteps = [
+  { step: "01", label: "Explore kits", note: "Pick a household bundle" },
+  { step: "02", label: "Order on WhatsApp", note: "Share list & address" },
+  { step: "03", label: "Store confirms", note: "Stock & slot verified" },
+  { step: "04", label: "Doorstep delivery", note: "Free up to 5 KM" },
+  { step: "05", label: "Cash or UPI", note: "Settled on arrival" },
+];
+
+interface AboutPageProps {
+  /** Pass real photo path once available (e.g. "/images/mohd-rashid.jpg"). Never use AI portraits. */
+  ownerPhotoSrc?: string;
+  /** Optional real store/packing photos for Local Presence. */
+  storePhotos?: { src: string; alt: string; caption: string }[];
+}
+
+export default function AboutPage({
+  ownerPhotoSrc,
+  storePhotos = [],
+}: AboutPageProps) {
+  const rootRef = useRef<HTMLElement>(null);
+  const [selectedKit, setSelectedKit] =
+    useState<(typeof kitModes)[number]["id"]>("family");
+  const [showMap, setShowMap] = useState(false);
+
+  const activeKit = kitModes.find((k) => k.id === selectedKit) ?? kitModes[1];
 
   useEffect(() => {
-    const root = pageRef.current;
+    const root = rootRef.current;
     if (!root) return;
 
-    const reduceMotion = window.matchMedia(
-      "(prefers-reduced-motion: reduce)"
-    ).matches;
-
-    if (reduceMotion) return;
-
-    const ctx = gsap.context(() => {
-      const intro = gsap.timeline({
-        defaults: { ease: "power3.out" },
+    const mm = gsap.matchMedia();
+    mm.add("(prefers-reduced-motion: no-preference)", () => {
+      gsap.from(".rmm-hero-item", {
+        y: 18,
+        opacity: 0,
+        duration: 0.65,
+        stagger: 0.07,
+        ease: "power3.out",
+        clearProps: "transform,opacity",
       });
 
-      intro
-        .from(".about-eyebrow", {
+      gsap.utils.toArray<HTMLElement>(".rmm-band").forEach((band) => {
+        gsap.from(band, {
           y: 18,
           opacity: 0,
           duration: 0.6,
-        })
-        .from(
-          ".about-title",
-          {
-            y: 45,
-            opacity: 0,
-            duration: 0.9,
-          },
-          "-=0.3"
-        )
-        .from(
-          ".about-copy",
-          {
-            y: 20,
-            opacity: 0,
-            duration: 0.7,
-          },
-          "-=0.45"
-        )
-        .from(
-          ".about-visual",
-          {
-            y: 35,
-            opacity: 0,
-            scale: 0.96,
-            duration: 0.9,
-          },
-          "-=0.5"
-        );
-
-      gsap.utils.toArray<HTMLElement>(".about-reveal").forEach((element) => {
-        gsap.from(element, {
-          y: 35,
-          opacity: 0,
-          duration: 0.8,
-          ease: "power3.out",
+          ease: "power2.out",
+          clearProps: "transform,opacity",
           scrollTrigger: {
-            trigger: element,
-            start: "top 88%",
+            trigger: band,
+            start: "top 90%",
             once: true,
           },
         });
       });
+    });
 
-      gsap.to(".about-orbit", {
-        rotation: 360,
-        duration: 45,
-        repeat: -1,
-        ease: "none",
-        transformOrigin: "50% 50%",
-      });
-    }, root);
-
-    return () => ctx.revert();
+    return () => mm.revert();
   }, []);
 
   return (
-    <main ref={pageRef} className="overflow-hidden bg-[#FAF7EF] text-[#202124]">
-
-      {/* HERO */}
-      <section className="relative isolate overflow-hidden px-4 pb-10 pt-9 sm:px-8 sm:pb-16 sm:pt-16">
-        <div className="pointer-events-none absolute -right-32 top-10 -z-10 h-80 w-80 rounded-full bg-[#F7C928]/20 blur-[100px]" />
-        <div className="pointer-events-none absolute -left-40 bottom-0 -z-10 h-80 w-80 rounded-full bg-[#168447]/10 blur-[100px]" />
-
-        <div className="mx-auto max-w-6xl">
-          <div className="about-eyebrow mb-5 flex items-center gap-2 text-[11px] font-extrabold uppercase tracking-[0.2em] text-[#168447]">
-            <span className="h-2 w-2 rounded-full bg-[#F7C928]" />
-            The story behind your neighbourhood store
-          </div>
-
-          <div className="grid items-center gap-5 lg:grid-cols-[1.05fr_0.95fr] lg:gap-10">
-            <div>
-              <h1 className="about-title max-w-3xl text-[clamp(2.8rem,10vw,6.8rem)] font-black leading-[0.94] tracking-[-0.075em]">
-                Everyday shopping.
-                <span className="block text-[#800020]">
-                  A little more thoughtful.
-                </span>
-              </h1>
-
-              <p className="about-copy mt-5 max-w-xl text-sm leading-7 text-[#686868] sm:mt-7 sm:text-base sm:leading-8">
-                We are Rashid Mega Mart — a local grocery store in Rewa,
-                bringing everyday essentials and thoughtfully packed grocery
-                kits closer to your home.
-              </p>
-
-              <div className="about-copy mt-6 flex flex-wrap gap-3">
-                <Link
-                  href="/kits"
-                  className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-[#800020] px-6 text-sm font-bold text-white transition hover:-translate-y-0.5 hover:bg-[#650019]"
-                >
-                  Explore our kits
-                  <ArrowRight size={17} />
-                </Link>
-
-                <a
-                  href="https://wa.me/918962531603"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full border border-[#168447]/25 bg-white px-5 text-sm font-bold text-[#106B38] transition hover:border-[#168447]"
-                >
-                  <Image
-                    src="/Whatsapp-3d.svg"
-                    alt="WhatsApp"
-                    width={21}
-                    height={21}
-                  />
-                  Talk to us
-                </a>
-              </div>
-
-              <div className="about-copy mt-7 flex items-center gap-2 text-xs font-semibold text-[#777267]">
-                <MapPin size={15} className="text-[#168447]" />
-                Proudly serving Rewa, Madhya Pradesh
-              </div>
+    <main
+      ref={rootRef}
+      className="min-h-screen overflow-x-clip bg-[#FAF7EF] text-[#202124]"
+    >
+      {/* 1. HERO / BRAND INTRODUCTION */}
+      <header className="border-b border-[#800020]/15 bg-[#FAF7EF]">
+        <div className="mx-auto grid max-w-6xl items-center gap-6 px-4 py-8 sm:px-6 sm:py-12 lg:grid-cols-[1.2fr_0.8fr] lg:px-8">
+          <div className="min-w-0">
+            <div className="rmm-hero-item flex items-center gap-2.5 text-[10px] font-extrabold uppercase tracking-[0.22em] text-[#168447]">
+              <span className="h-2 w-2 rounded-full bg-[#F7C928]" />
+              <span>Ghoghar, Rewa · Madhya Pradesh</span>
             </div>
 
-            <div className="about-visual relative mx-auto w-full max-w-[520px]">
-              <div className="about-orbit pointer-events-none absolute left-1/2 top-1/2 aspect-square w-[88%] -translate-x-1/2 -translate-y-1/2 rounded-full border border-dashed border-[#800020]/20" />
+            <h1 className="rmm-hero-item mt-3 text-[clamp(2.4rem,8.5vw,5.2rem)] font-black leading-[0.94] tracking-[-0.055em] text-[#800020]">
+              Rashid Mega Mart{" "}
+              <span className="block font-serif text-[0.72em] font-normal italic text-[#202124]">
+                staples &amp; kits built for Rewa.
+              </span>
+            </h1>
 
-              <div className="relative mx-auto aspect-square w-full max-w-[440px] overflow-hidden rounded-[2rem] bg-[#F2E9D8] sm:rounded-[2.75rem]">
-                <div className="absolute inset-0 bg-gradient-to-br from-[#F7C928]/20 via-transparent to-[#168447]/15" />
-                <Image
-                  src="/images/Rashid%20Mega%20Mart%20Grocery%20Bag.png"
-                  alt="Rashid Mega Mart grocery bag"
-                  fill
-                  priority
-                  sizes="(max-width: 640px) 90vw, 440px"
-                  className="object-contain p-5 drop-shadow-[0_25px_25px_rgba(64,36,24,0.13)] sm:p-8"
-                />
+            <p className="rmm-hero-item mt-4 max-w-xl text-sm leading-6 text-[#57524B] sm:text-base">
+              A local grocery house in Ghoghar bringing everyday essentials and
+              ready-made monthly grocery kits together — backed by Bikaner
+              distribution roots and direct counter support.
+            </p>
 
-                <div className="absolute bottom-4 left-4 rounded-2xl border border-white/70 bg-white/90 px-4 py-3 shadow-lg backdrop-blur-sm sm:bottom-6 sm:left-6">
-                  <p className="text-[10px] font-bold uppercase tracking-[0.15em] text-[#168447]">
-                    Our promise
-                  </p>
-                  <p className="mt-1 text-sm font-extrabold text-[#202124]">
-                    Packed with care.
-                  </p>
-                </div>
-              </div>
+            <div className="rmm-hero-item mt-5 flex flex-wrap gap-2.5">
+              <Link
+                href="/kits"
+                className="inline-flex min-h-11 items-center gap-2 rounded-full bg-[#800020] px-5 text-xs font-bold uppercase tracking-[0.12em] text-[#FAF7EF] transition hover:bg-[#640018] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#800020]"
+              >
+                Explore Kits
+                <ArrowUpRight size={15} />
+              </Link>
+              <a
+                href={WHATSAPP_URL}
+                target="_blank"
+                rel="noreferrer"
+                className="inline-flex min-h-11 items-center gap-2 rounded-full bg-[#168447] px-5 text-xs font-bold uppercase tracking-[0.12em] text-white transition hover:bg-[#116A38] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#168447]"
+              >
+                <MessageCircle size={15} />
+                WhatsApp
+              </a>
             </div>
           </div>
 
-          <a
-            href="#our-story"
-            className="mt-10 inline-flex items-center gap-2 text-[10px] font-extrabold uppercase tracking-[0.18em] text-[#800020]/65 transition hover:text-[#800020]"
-          >
-            Discover our story
-            <ArrowDown size={14} />
-          </a>
+          <div className="rmm-hero-item mx-auto flex w-full max-w-[290px] flex-col items-center rounded-3xl border border-[#800020]/15 bg-white p-5 shadow-[0_18px_40px_-26px_rgba(128,0,32,0.35)] lg:ml-auto">
+            <div className="relative h-36 w-36 sm:h-40 sm:w-40">
+              <Image
+                src="/images/logo.png"
+                alt="Rashid Mega Mart original logo"
+                fill
+                priority
+                sizes="160px"
+                className="object-contain"
+              />
+            </div>
+            <div className="mt-3 flex w-full items-center justify-between border-t border-[#202124]/10 pt-3 text-[10px] font-bold uppercase tracking-[0.16em]">
+              <span className="text-[#800020]">5 KM Free Delivery</span>
+              <span className="rounded bg-[#F7C928]/35 px-2 py-0.5 text-[#5C4400]">
+                COD · UPI
+              </span>
+            </div>
+          </div>
         </div>
-      </section>
+      </header>
 
-      {/* BRAND STORY */}
-      <section
-        id="our-story"
-        className="border-y border-[#E9E2D5] bg-white px-4 py-14 sm:px-8 sm:py-20"
-      >
-        <div className="about-reveal mx-auto grid max-w-6xl gap-8 lg:grid-cols-[0.7fr_1.3fr] lg:gap-20">
+      {/* 2. OUR STORY */}
+      <section className="rmm-band border-b border-[#202124]/12 px-4 py-9 sm:px-6 sm:py-13 lg:px-8">
+        <div className="mx-auto grid max-w-6xl gap-5 lg:grid-cols-[260px_1fr] lg:gap-12">
           <div>
-            <p className="text-[11px] font-extrabold uppercase tracking-[0.2em] text-[#168447]">
-              01 / Our story
+            <p className="text-[10px] font-extrabold uppercase tracking-[0.22em] text-[#800020]">
+              02 · Our Story
             </p>
-            <h2 className="mt-3 text-3xl font-black leading-tight tracking-[-0.05em] sm:text-5xl">
-              A local store.
-              <span className="block text-[#800020]">A familiar feeling.</span>
+            <h2 className="mt-1.5 text-2xl font-black tracking-[-0.035em] sm:text-4xl">
+              Why we started in Ghoghar.
             </h2>
           </div>
 
-          <div className="max-w-2xl">
-            <p className="text-base leading-8 text-[#55534D] sm:text-lg sm:leading-9">
-              Grocery shopping is part of everyday life. We wanted to make
-              that experience feel more convenient, more organised and more
-              approachable.
+          <div className="grid gap-4 text-sm leading-7 text-[#48443D] sm:grid-cols-2 sm:gap-8">
+            <p>
+              Rashid Mega Mart began with practical trade roots — connected to
+              Bikaner product distribution — which kept us close to how
+              households actually buy and restock staples across Rewa.
             </p>
-            <p className="mt-4 text-sm leading-7 text-[#777267] sm:text-base sm:leading-8">
-              Rashid Mega Mart brings together weekly and monthly grocery
-              essentials, ready-to-explore kits and individual items for
-              smaller needs. Our focus is simple: make it easier for families
-              to discover what they need and place an order with confidence.
+            <p>
+              Watching families juggle fragmented lists every month made our
+              purpose clear: make routine grocery planning predictable, honest
+              in weight, and easy to confirm without middleman confusion.
             </p>
-            <div className="mt-7 h-1 w-20 rounded-full bg-[#F7C928]" />
           </div>
         </div>
       </section>
 
-      {/* VALUES */}
-      <section className="px-4 py-14 sm:px-8 sm:py-20">
+      {/* 3. WHY MONTHLY GROCERY KITS? */}
+      <section className="rmm-band bg-[#800020] px-4 py-9 text-[#FAF7EF] sm:px-6 sm:py-13 lg:px-8">
+        <div className="mx-auto grid max-w-6xl gap-6 lg:grid-cols-[1fr_1fr] lg:items-center lg:gap-12">
+          <div>
+            <p className="text-[10px] font-extrabold uppercase tracking-[0.22em] text-[#F7C928]">
+              03 · Why Monthly Kits?
+            </p>
+            <h2 className="mt-1.5 text-2xl font-black tracking-[-0.035em] sm:text-4xl">
+              One list instead of ten errands.
+            </h2>
+            <p className="mt-3 text-sm leading-6 text-white/85">
+              Arranging monthly groceries from scratch takes time. Our kits
+              group core household items by family size so you can explore
+              essentials in one place and adjust what you need.
+            </p>
+          </div>
+
+          <div className="rounded-2xl bg-[#FAF7EF] p-4 text-[#202124] sm:p-5">
+            <div className="flex flex-wrap gap-1.5 border-b border-[#202124]/12 pb-3">
+              {kitModes.map((mode) => {
+                const active = mode.id === selectedKit;
+                return (
+                  <button
+                    key={mode.id}
+                    type="button"
+                    onClick={() => setSelectedKit(mode.id)}
+                    className={`rounded-full px-3.5 py-1.5 text-xs font-bold transition ${
+                      active
+                        ? "bg-[#800020] text-[#F7C928]"
+                        : "bg-white text-[#57524B] hover:text-[#800020]"
+                    }`}
+                  >
+                    {mode.label}
+                  </button>
+                );
+              })}
+            </div>
+            <p className="mt-3 text-[10px] font-extrabold uppercase tracking-[0.18em] text-[#168447]">
+              Fit · {activeKit.fit}
+            </p>
+            <p className="mt-1 text-sm leading-6 text-[#36332E]">
+              {activeKit.summary}
+            </p>
+          </div>
+        </div>
+      </section>
+
+      {/* 4. WHAT MAKES US DIFFERENT */}
+      <section className="rmm-band border-b border-[#202124]/12 px-4 py-9 sm:px-6 sm:py-13 lg:px-8">
         <div className="mx-auto max-w-6xl">
-          <div className="about-reveal mb-8 max-w-2xl">
-            <p className="text-[11px] font-extrabold uppercase tracking-[0.2em] text-[#168447]">
-              02 / What matters to us
+          <div className="flex flex-col justify-between gap-2 sm:flex-row sm:items-end">
+            <div>
+              <p className="text-[10px] font-extrabold uppercase tracking-[0.22em] text-[#168447]">
+                04 · What Makes Us Different
+              </p>
+              <h2 className="mt-1 text-2xl font-black tracking-[-0.035em] sm:text-4xl">
+                Real strengths, zero slogans.
+              </h2>
+            </div>
+            <p className="text-xs text-[#68645D]">
+              No &ldquo;#1&rdquo; or &ldquo;cheapest&rdquo; claims — just the
+              work we actually do.
             </p>
-            <h2 className="mt-3 text-3xl font-black tracking-[-0.05em] sm:text-5xl">
-              The little things make
-              <span className="text-[#800020]"> a big difference.</span>
+          </div>
+
+          <div className="mt-5 grid gap-3 sm:grid-cols-2">
+            {differentiators.map((item) => (
+              <div
+                key={item.code}
+                className="rounded-2xl border border-[#202124]/12 bg-white p-4"
+              >
+                <div className="flex items-center justify-between">
+                  <span className="font-mono text-xs font-bold text-[#800020]">
+                    /{item.code}
+                  </span>
+                  <span className="h-2 w-2 rounded-full bg-[#168447]" />
+                </div>
+                <h3 className="mt-2 text-base font-extrabold text-[#202124]">
+                  {item.title}
+                </h3>
+                <p className="mt-1 text-xs leading-5 text-[#5A554E] sm:text-sm">
+                  {item.detail}
+                </p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* 5. HOW WE SERVE YOU */}
+      <section className="rmm-band border-b border-[#202124]/12 bg-[#F3EEE3] px-4 py-9 sm:px-6 sm:py-13 lg:px-8">
+        <div className="mx-auto max-w-6xl">
+          <div className="flex flex-wrap items-end justify-between gap-2">
+            <div>
+              <p className="text-[10px] font-extrabold uppercase tracking-[0.22em] text-[#800020]">
+                05 · How We Serve You
+              </p>
+              <h2 className="mt-1 text-2xl font-black tracking-[-0.035em] sm:text-4xl">
+                Five clear steps to your door.
+              </h2>
+            </div>
+            <span className="rounded-full bg-[#168447]/12 px-3 py-1 text-[11px] font-bold text-[#168447]">
+              Free delivery up to 5 KM · COD / UPI
+            </span>
+          </div>
+
+          <ol className="mt-5 grid gap-2.5 sm:grid-cols-5">
+            {serveSteps.map((s) => (
+              <li
+                key={s.step}
+                className="rounded-2xl border border-[#202124]/10 bg-white p-3.5"
+              >
+                <span className="font-mono text-xs font-black text-[#800020]">
+                  {s.step}
+                </span>
+                <h3 className="mt-1.5 text-sm font-extrabold text-[#202124]">
+                  {s.label}
+                </h3>
+                <p className="mt-0.5 text-xs text-[#68645D]">{s.note}</p>
+              </li>
+            ))}
+          </ol>
+        </div>
+      </section>
+
+      {/* 6. MEET THE OWNER — MOHD RASHID */}
+      <section className="rmm-band border-b border-[#202124]/12 px-4 py-9 sm:px-6 sm:py-13 lg:px-8">
+        <div className="mx-auto grid max-w-6xl items-center gap-6 rounded-3xl border border-[#800020]/18 bg-white p-5 sm:p-7 lg:grid-cols-[200px_1fr] lg:gap-8">
+          <div className="relative mx-auto flex size-44 shrink-0 items-center justify-center overflow-hidden rounded-2xl border border-[#202124]/12 bg-[#FAF7EF] lg:mx-0 lg:size-48">
+            {ownerPhotoSrc ? (
+              <>
+                <Image
+                  src={ownerPhotoSrc}
+                  alt="Mohd Rashid, Owner of Rashid Mega Mart"
+                  fill
+                  sizes="192px"
+                  className="object-cover"
+                />
+                <span className="absolute bottom-2 right-2 flex size-9 items-center justify-center rounded-xl border border-[#800020]/20 bg-white p-1 shadow">
+                  <Image
+                    src="/images/logo.png"
+                    alt="Rashid Mega Mart"
+                    width={28}
+                    height={28}
+                    className="object-contain"
+                  />
+                </span>
+              </>
+            ) : (
+              <div className="flex flex-col items-center gap-2 p-4 text-center">
+                <Image
+                  src="/images/logo.png"
+                  alt="Rashid Mega Mart desk mark"
+                  width={96}
+                  height={96}
+                  className="object-contain"
+                />
+                <span className="text-[10px] font-bold uppercase tracking-wider text-[#68645D]">
+                  Add real owner photo
+                </span>
+              </div>
+            )}
+          </div>
+
+          <div className="min-w-0">
+            <p className="text-[10px] font-extrabold uppercase tracking-[0.22em] text-[#168447]">
+              06 · Meet the Owner
+            </p>
+            <h2 className="mt-1 text-3xl font-black tracking-[-0.04em] text-[#800020] sm:text-4xl">
+              Mohd Rashid
+            </h2>
+            <p className="mt-2 max-w-2xl text-sm leading-7 text-[#4B4740]">
+              Leading day-to-day operations, kit curation, and Bikaner-linked
+              sourcing from Ghoghar, Rewa — personally accountable for order
+              accuracy and neighbourhood relationships.
+            </p>
+            <div className="mt-4 flex flex-wrap items-center gap-3 text-xs font-bold text-[#202124]">
+              <span className="inline-flex items-center gap-1.5">
+                <CheckCircle2 size={15} className="text-[#168447]" />
+                Ghoghar, Rewa Desk
+              </span>
+              <a
+                href={PHONE_HREF}
+                className="inline-flex items-center gap-1.5 font-mono text-[#800020] hover:underline"
+              >
+                <Phone size={14} />
+                +91 89625 31603
+              </a>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* 7. OUR LOCAL PRESENCE */}
+      <section className="rmm-band px-4 py-9 sm:px-6 sm:py-13 lg:px-8">
+        <div className="mx-auto max-w-6xl">
+          <div className="flex flex-wrap items-end justify-between gap-3">
+            <div>
+              <p className="text-[10px] font-extrabold uppercase tracking-[0.22em] text-[#800020]">
+                07 · Our Local Presence
+              </p>
+              <h2 className="mt-1 text-2xl font-black tracking-[-0.035em] sm:text-4xl">
+                Rooted in Ghoghar, Rewa.
+              </h2>
+            </div>
+
+            <div className="flex flex-wrap gap-2">
+              <button
+                type="button"
+                onClick={() => setShowMap((prev) => !prev)}
+                className="inline-flex items-center gap-1.5 rounded-xl border border-[#202124]/15 bg-white px-3.5 py-2 text-xs font-bold text-[#202124] transition hover:border-[#800020]"
+              >
+                <Store size={14} className="text-[#800020]" />
+                {showMap ? "Hide Map" : "Load Map Pin"}
+              </button>
+              <a
+                href={STORE_MAP_URL}
+                target="_blank"
+                rel="noreferrer"
+                className="inline-flex items-center gap-1.5 rounded-xl bg-[#800020] px-3.5 py-2 text-xs font-bold text-white transition hover:bg-[#640018]"
+              >
+                <MapPin size={14} />
+                Directions
+                <ArrowUpRight size={13} />
+              </a>
+            </div>
+          </div>
+
+          {showMap && (
+            <div className="mt-4 h-[240px] w-full overflow-hidden rounded-2xl border border-[#202124]/12 bg-[#EAE4D3] sm:h-[280px]">
+              <iframe
+                title="Rashid Mega Mart Ghoghar Rewa Location"
+                src={STORE_MAP_EMBED_URL}
+                loading="lazy"
+                referrerPolicy="no-referrer-when-downgrade"
+                allowFullScreen
+                style={{
+                  width: "100%",
+                  height: "100%",
+                  maxWidth: "none",
+                  border: 0,
+                  display: "block",
+                }}
+              />
+            </div>
+          )}
+
+          {storePhotos.length > 0 ? (
+            <div className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              {storePhotos.map((photo) => (
+                <figure
+                  key={photo.src}
+                  className="overflow-hidden rounded-2xl border border-[#202124]/12 bg-white"
+                >
+                  <div className="relative aspect-[4/3] w-full">
+                    <Image
+                      src={photo.src}
+                      alt={photo.alt}
+                      fill
+                      sizes="(max-width: 768px) 100vw, 33vw"
+                      className="object-cover"
+                    />
+                  </div>
+                  <figcaption className="px-3.5 py-2.5 text-xs text-[#5A554E]">
+                    {photo.caption}
+                  </figcaption>
+                </figure>
+              ))}
+            </div>
+          ) : (
+            <p className="mt-4 flex items-center gap-2 text-xs text-[#68645D]">
+              <ShieldCheck size={15} className="shrink-0 text-[#168447]" />
+              <span>
+                Free delivery coverage up to 5 KM around Ghoghar on confirmed
+                orders. Add real store/packing photos via{" "}
+                <code className="font-mono text-[#800020]">storePhotos</code>.
+              </span>
+            </p>
+          )}
+        </div>
+      </section>
+
+      {/* 8. CLOSING CTA */}
+      <footer className="bg-[#168447] px-4 py-10 text-[#FAF7EF] sm:px-6 sm:py-14 lg:px-8">
+        <div className="mx-auto flex max-w-6xl flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
+          <div>
+            <p className="text-[10px] font-extrabold uppercase tracking-[0.22em] text-[#F7C928]">
+              Rashid Mega Mart · Ghoghar, Rewa
+            </p>
+            <h2 className="mt-1.5 text-3xl font-black tracking-[-0.04em] sm:text-5xl">
+              Your everyday grocery needs,{" "}
+              <span className="font-serif font-normal italic text-[#F7C928]">
+                closer to home.
+              </span>
             </h2>
           </div>
 
-          <div className="grid gap-3 md:grid-cols-3">
-            {values.map((item) => {
-              const Icon = item.icon;
-
-              return (
-                <article
-                  key={item.number}
-                  className="about-reveal group rounded-2xl border border-[#E9E2D5] bg-white p-5 transition duration-300 hover:-translate-y-1 hover:border-[#168447]/35 hover:shadow-xl sm:p-7"
-                >
-                  <div className="flex items-center justify-between">
-                    <span className="text-xs font-extrabold tracking-widest text-[#A69F91]">
-                      {item.number}
-                    </span>
-                    <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#EAF4E9] text-[#168447] transition group-hover:bg-[#168447] group-hover:text-white">
-                      <Icon size={21} />
-                    </span>
-                  </div>
-
-                  <h3 className="mt-7 text-xl font-extrabold tracking-tight">
-                    {item.title}
-                  </h3>
-                  <p className="mt-3 text-sm leading-7 text-[#777267]">
-                    {item.description}
-                  </p>
-                </article>
-              );
-            })}
-          </div>
-        </div>
-      </section>
-
-      {/* SERVICE PROMISE */}
-      <section className="bg-[#176B3A] px-4 py-14 text-white sm:px-8 sm:py-20">
-        <div className="about-reveal mx-auto max-w-6xl">
-          <div className="grid gap-9 lg:grid-cols-[0.9fr_1.1fr] lg:items-center">
-            <div>
-              <p className="text-[11px] font-extrabold uppercase tracking-[0.2em] text-[#F7D978]">
-                03 / Shopping made simple
-              </p>
-              <h2 className="mt-3 text-3xl font-black leading-tight tracking-[-0.05em] sm:text-5xl">
-                Essentials at your doorstep.
-              </h2>
-              <p className="mt-4 max-w-md text-sm leading-7 text-white/75 sm:text-base">
-                Explore our grocery kits, send your order request and let our
-                team help with the rest.
-              </p>
-            </div>
-
-            <div className="grid gap-3 sm:grid-cols-2">
-              <div className="rounded-2xl border border-white/15 bg-white/10 p-5">
-                <PackageCheck size={25} className="text-[#F7C928]" />
-                <h3 className="mt-4 font-extrabold">Grocery kits</h3>
-                <p className="mt-2 text-xs leading-6 text-white/70">
-                  Weekly and monthly essentials for your home.
-                </p>
-              </div>
-
-              <div className="rounded-2xl border border-white/15 bg-white/10 p-5">
-                <Truck size={25} className="text-[#F7C928]" />
-                <h3 className="mt-4 font-extrabold">Free delivery up to 5 KM</h3>
-                <p className="mt-2 text-xs leading-6 text-white/70">
-                  Free delivery on eligible orders within the service area.
-                </p>
-              </div>
-
-              <div className="rounded-2xl border border-white/15 bg-white/10 p-5">
-                <ShieldCheck size={25} className="text-[#F7C928]" />
-                <h3 className="mt-4 font-extrabold">Owner confirmation</h3>
-                <p className="mt-2 text-xs leading-6 text-white/70">
-                  Our team confirms availability and order details.
-                </p>
-              </div>
-
-              <div className="rounded-2xl border border-white/15 bg-white/10 p-5">
-                <Sparkles size={25} className="text-[#F7C928]" />
-                <h3 className="mt-4 font-extrabold">Easy payment</h3>
-                <p className="mt-2 text-xs leading-6 text-white/70">
-                  Cash or UPI payment at the time of delivery.
-                </p>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* CLOSING CTA */}
-      <section className="px-4 py-14 sm:px-8 sm:py-20">
-        <div className="about-reveal mx-auto max-w-5xl rounded-[1.75rem] bg-[#800020] px-6 py-10 text-center text-white sm:px-12 sm:py-14">
-          <p className="text-[10px] font-extrabold uppercase tracking-[0.2em] text-[#F7D978]">
-            Your neighbourhood grocery store
-          </p>
-          <h2 className="mx-auto mt-3 max-w-2xl text-3xl font-black tracking-[-0.05em] sm:text-5xl">
-            Let’s make everyday shopping easier.
-          </h2>
-          <p className="mx-auto mt-4 max-w-lg text-sm leading-7 text-white/75">
-            Explore our grocery kits or speak directly with our team in Rewa.
-          </p>
-
-          <div className="mt-7 flex flex-col justify-center gap-3 sm:flex-row">
+          <div className="flex shrink-0 flex-wrap gap-2.5">
             <Link
               href="/kits"
-              className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-[#F7C928] px-6 text-sm font-extrabold text-[#202124] transition hover:bg-white"
+              className="inline-flex min-h-11 items-center gap-2 rounded-full bg-[#F7C928] px-5 text-xs font-extrabold uppercase tracking-[0.12em] text-[#202124] transition hover:-translate-y-0.5"
             >
-              Explore grocery kits
-              <ArrowUpRight size={17} />
+              Explore Grocery Kits
+              <ArrowRight size={15} />
             </Link>
-
-            <Link
-              href="/contact"
-              className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full border border-white/30 px-6 text-sm font-bold text-white transition hover:bg-white/10"
+            <a
+              href={WHATSAPP_URL}
+              target="_blank"
+              rel="noreferrer"
+              className="inline-flex min-h-11 items-center gap-2 rounded-full border border-white/50 px-5 text-xs font-bold uppercase tracking-[0.12em] text-white transition hover:bg-white hover:text-[#168447]"
             >
-              Contact our store
-              <ArrowRight size={17} />
-            </Link>
+              Contact on WhatsApp
+              <ArrowUpRight size={15} />
+            </a>
           </div>
         </div>
-      </section>
-
-      <footer className="border-t border-[#E9E2D5] px-4 py-6 text-center">
-        <p className="text-xs font-semibold text-[#777267]">
-          Rashid Mega Mart · Rewa, Madhya Pradesh
-        </p>
-        <p className="mt-1.5 text-[11px] text-[#969084]">
-          Created with heart by Noor Technologies
-        </p>
       </footer>
     </main>
   );

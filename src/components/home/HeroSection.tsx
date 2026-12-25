@@ -108,8 +108,8 @@ export default function HeroSection() {
           </h1>
 
           <p className="hero-description mt-4 max-w-md text-[13px] leading-6 text-[#686868] sm:text-base sm:leading-8">
-            Your weekly and monthly grocery essentials, thoughtfully packed
-            for your home. Good value, made simple.
+            Your weekly and monthly grocery essentials, thoughtfully packed for
+            your home. Good value, made simple.
           </p>
 
           {/* Branded grocery bag visual */}
@@ -140,7 +140,7 @@ export default function HeroSection() {
                     Grocery kits
                   </span>
                   <span className="block text-[9px] text-[#777] sm:text-[10px]">
-                    Weekly & monthly
+                    Weekly &amp; monthly
                   </span>
                 </span>
               </div>
@@ -163,29 +163,30 @@ export default function HeroSection() {
             </div>
           </div>
 
-          <div className="hero-actions mt-1 flex w-full flex-col gap-3 sm:w-auto sm:flex-row">
+          {/* 3D Tactile Buttons */}
+          <div className="hero-actions mt-2 flex w-full flex-col gap-3.5 sm:w-auto sm:flex-row">
             <Link
               href="/kits"
-              className="group inline-flex min-h-12 w-full sm:min-h-14 items-center justify-center gap-3 rounded-full bg-[#800020] px-8 text-sm font-bold text-white shadow-[0_10px_28px_rgba(128,0,32,0.2)] transition-all duration-300 hover:-translate-y-1 hover:bg-[#650019] sm:w-auto"
+              className="group relative inline-flex min-h-12 w-full items-center justify-center gap-3 rounded-2xl border-t border-white/25 bg-gradient-to-b from-[#9A0027] to-[#800020] px-8 text-sm font-extrabold tracking-wide text-white shadow-[0_7px_0_#480012,0_16px_28px_rgba(72,0,18,0.28)] transition-all duration-150 hover:-translate-y-0.5 hover:from-[#A8002B] hover:to-[#880022] hover:shadow-[0_8px_0_#480012,0_20px_34px_rgba(72,0,18,0.34)] active:translate-y-[6px] active:shadow-[0_1px_0_#480012,0_4px_10px_rgba(72,0,18,0.22)] sm:min-h-14 sm:w-auto"
             >
-              Explore Grocery Kits
-              <ArrowRight className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1" />
+              <span>Explore Grocery Kits</span>
+              <ArrowRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-1" />
             </Link>
 
             <a
               href="https://wa.me/918962531603"
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex min-h-12 w-full sm:min-h-14 items-center justify-center gap-2 rounded-full border border-[#168447]/25 bg-white/80 px-8 text-sm font-bold text-[#106B38] transition-all duration-300 hover:-translate-y-1 hover:border-[#168447] hover:bg-white sm:w-auto"
+              className="group relative inline-flex min-h-12 w-full items-center justify-center gap-2.5 rounded-2xl border border-[#168447]/30 border-t-white bg-gradient-to-b from-white to-[#F2EFE6] px-8 text-sm font-extrabold text-[#106B38] shadow-[0_7px_0_#C9C1B0,0_14px_24px_rgba(45,32,20,0.12)] transition-all duration-150 hover:-translate-y-0.5 hover:from-white hover:to-[#FAF8F2] hover:shadow-[0_8px_0_#C9C1B0,0_18px_28px_rgba(45,32,20,0.16)] active:translate-y-[6px] active:shadow-[0_1px_0_#C9C1B0,0_4px_10px_rgba(45,32,20,0.1)] sm:min-h-14 sm:w-auto"
             >
               <Image
                 src="/Whatsapp-3d.svg"
                 alt="WhatsApp"
                 width={23}
                 height={23}
-                className="h-[23px] w-[23px] object-contain"
+                className="h-[23px] w-[23px] object-contain drop-shadow-[0_2px_3px_rgba(0,0,0,0.18)] transition-transform duration-200 group-hover:scale-110"
               />
-              Order on WhatsApp
+              <span>Order on WhatsApp</span>
             </a>
           </div>
 
@@ -198,6 +199,3 @@ export default function HeroSection() {
     </section>
   );
 }
-
-
-

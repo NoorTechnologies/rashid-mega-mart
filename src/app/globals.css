@@ -1,7 +1,7 @@
 ﻿@import "tailwindcss";
 
 @theme inline {
-  --font-sans: var(--font-comfortaa);
+  --font-sans: var(--font-plus-jakarta);
 }
 
 :root {
@@ -22,9 +22,10 @@ body {
   margin: 0;
   background: var(--background);
   color: var(--foreground);
-  font-family: var(--font-comfortaa), sans-serif;
+  font-family: var(--font-plus-jakarta), sans-serif;
   font-weight: 500;
 }
+
 
 
 

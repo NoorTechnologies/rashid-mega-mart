@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import Link from "next/link";
 import { ArrowLeft, Minus, Plus, ShoppingBag, ShoppingCart, Trash2 } from "lucide-react";
@@ -42,7 +42,7 @@ export default function CartPage() {
           </h1>
 
           <p className="mx-auto mt-2 max-w-xs text-sm leading-6 text-[#686868]">
-            You haven't added any grocery kits yet. Explore our kits and find
+            You haven&apos;t added any grocery kits yet. Explore our kits and find
             the essentials for your home.
           </p>
 

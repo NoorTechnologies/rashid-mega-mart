@@ -1,18 +1,20 @@
-﻿"use client";
+﻿
+"use client";
 
 import Image from "next/image";
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { gsap } from "gsap";
 import {
   Search,
   ShoppingCart,
   ShieldCheck,
-  MapPin,
   House,
   Package,
   Phone,
   Menu,
   X,
+  Info,
 } from "lucide-react";
 import { useCart } from "@/context/CartContext";
 
@@ -25,86 +27,219 @@ const navigation = [
 ];
 
 export default function Navbar() {
+  const headerRef = useRef<HTMLElement>(null);
+  const lastScrollY = useRef(0);
+  const hiddenRef = useRef(false);
+  const scrollFrame = useRef<number | null>(null);
+
   const [searchOpen, setSearchOpen] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
+
   const { itemCount } = useCart();
-  const deliveryLocation = "Rewa";
+
+  useEffect(() => {
+    const header = headerRef.current;
+    if (!header) return;
+
+    lastScrollY.current = window.scrollY;
+
+    gsap.set(header, {
+      yPercent: 0,
+      autoAlpha: 1,
+      force3D: true,
+    });
+
+    const showHeader = () => {
+      if (!hiddenRef.current) return;
+      hiddenRef.current = false;
+      gsap.killTweensOf(header);
+      gsap.to(header, {
+        yPercent: 0,
+        autoAlpha: 1,
+        duration: 0.7,
+        ease: "power4.out",
+        overwrite: true,
+      });
+    };
+
+    const hideHeader = () => {
+      if (hiddenRef.current) return;
+      hiddenRef.current = true;
+      setMenuOpen(false);
+      setSearchOpen(false);
+      gsap.killTweensOf(header);
+      gsap.to(header, {
+        yPercent: -105,
+        autoAlpha: 0,
+        duration: 0.65,
+        ease: "power3.inOut",
+        overwrite: true,
+      });
+    };
+
+    const handleScroll = () => {
+      if (scrollFrame.current !== null) return;
+
+      scrollFrame.current = window.requestAnimationFrame(() => {
+        const currentY = Math.max(0, window.scrollY);
+        const delta = currentY - lastScrollY.current;
+
+        if (currentY <= 40) {
+          showHeader();
+        } else if (delta > 7) {
+          hideHeader();
+        } else if (delta < -7) {
+          showHeader();
+        }
+
+        lastScrollY.current = currentY;
+        scrollFrame.current = null;
+      });
+    };
+
+    window.addEventListener("scroll", handleScroll, {
+      passive: true,
+    });
+
+    return () => {
+      window.removeEventListener("scroll", handleScroll);
+
+      if (scrollFrame.current !== null) {
+        window.cancelAnimationFrame(scrollFrame.current);
+      }
+
+      gsap.killTweensOf(header);
+    };
+  }, []);
 
   return (
     <>
-      <header className="sticky top-0 z-50 border-b border-[#E9E2D5] bg-[#FAF7EF]/95 backdrop-blur-md">
+      <header
+        ref={headerRef}
+        className="fixed inset-x-0 top-0 z-50 border-b border-[#E9E2D5]/80 bg-[#FAF7EF]/95 backdrop-blur-xl"
+        style={{
+          willChange: "transform, opacity",
+          backfaceVisibility: "hidden",
+        }}
+      >
         <div className="mx-auto max-w-7xl px-4">
-          <div className="flex h-16 items-center justify-between gap-3">
+          <div className="flex h-14 items-center justify-between gap-3">
             <Link href="/" className="flex shrink-0 items-center gap-2">
-              <Image src="/images/logo.png" alt="Rashid Mega Mart" width={44} height={44} priority className="h-10 w-10 object-contain" />
+              <Image
+                src="/images/logo.png"
+                alt="Rashid Mega Mart"
+                width={44}
+                height={44}
+                priority
+                className="h-10 w-10 object-contain"
+              />
+
               <div className="leading-tight">
-                <span className="block text-sm font-extrabold text-[#202124] sm:text-base">Rashid Mega Mart</span>
-                <span className="text-[10px] text-[#686868]">Everyday essentials</span>
+                <span className="block text-sm font-extrabold text-[#202124] sm:text-base">
+                  Rashid Mega Mart
+                </span>
+                <span className="text-[10px] text-[#686868]">
+                  Everyday essentials
+                </span>
               </div>
             </Link>
 
-            <div className="hidden items-center gap-2 rounded-xl px-3 py-2 text-left md:flex">
-              <MapPin size={19} className="text-[#168447]" />
-              <div>
-                <span className="block text-[10px] text-[#686868]">Delivering to</span>
-                <span className="text-sm font-semibold text-[#202124]">{deliveryLocation}</span>
-              </div>
-            </div>
-
             <div className="hidden max-w-md flex-1 md:block">
-              <div className="flex items-center gap-2 rounded-xl border border-[#E9E2D5] bg-white px-4 py-2.5">
-                <Search size={18} className="text-[#686868]" />
-                <input type="search" placeholder="Search groceries, kits..." className="w-full bg-transparent text-sm outline-none" />
+              <div className="flex items-center gap-2 rounded-xl border border-[#E9E2D5] bg-white px-4 py-2.5 transition-colors focus-within:border-[#168447]">
+                <Search size={18} className="shrink-0 text-[#686868]" />
+                <input
+                  type="search"
+                  placeholder="Search groceries, kits..."
+                  className="w-full bg-transparent text-sm text-[#202124] outline-none placeholder:text-[#999]"
+                />
               </div>
             </div>
 
-            <div className="flex items-center gap-2">
-              <button type="button" aria-label="Search" onClick={() => setSearchOpen(!searchOpen)} className="rounded-full p-2.5 text-[#202124] hover:bg-white md:hidden">
-                <Search size={21} />
+            <div className="flex shrink-0 items-center gap-2">
+              <button
+                type="button"
+                aria-label="Search"
+                aria-expanded={searchOpen}
+                onClick={() => {
+                  setSearchOpen((previous) => !previous);
+                  setMenuOpen(false);
+                }}
+                className="rounded-full p-2.5 text-[#202124] transition-colors hover:bg-white md:hidden"
+              >
+                {searchOpen ? <X size={21} /> : <Search size={21} />}
               </button>
 
-              <Link href="/cart" aria-label={`Cart, ${itemCount} items`} className="relative rounded-full bg-[#168447] p-2.5 text-white transition hover:bg-[#106B38]">
-                <ShoppingCart size={21} />
-                {itemCount > 0 && (
-                  <span className="absolute -right-1 -top-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-[#F7C928] px-1 text-[10px] font-bold text-[#202124]">
-                    {itemCount}
-                  </span>
-                )}
-              </Link>
-
-              <button type="button" aria-label="Open menu" onClick={() => setMenuOpen(!menuOpen)} className="rounded-full p-2 text-[#202124] hover:bg-white md:hidden">
+              <button
+                type="button"
+                aria-label={menuOpen ? "Close menu" : "Open menu"}
+                aria-expanded={menuOpen}
+                onClick={() => {
+                  setMenuOpen((previous) => !previous);
+                  setSearchOpen(false);
+                }}
+                className="rounded-full p-2.5 text-[#202124] transition-colors hover:bg-white"
+              >
                 {menuOpen ? <X size={22} /> : <Menu size={22} />}
               </button>
             </div>
           </div>
 
-          <div className="pb-3 md:hidden">
-            <div className="flex items-center gap-2 rounded-lg bg-white px-3 py-2">
-              <MapPin size={17} className="text-[#168447]" />
-              <span className="text-xs text-[#686868]">Delivering to <strong className="ml-1 text-[#202124]">{deliveryLocation}</strong></span>
-            </div>
-          </div>
-
           {searchOpen && (
             <div className="pb-3 md:hidden">
-              <input type="search" autoFocus placeholder="Search groceries, kits..." className="w-full rounded-xl border border-[#E9E2D5] bg-white px-4 py-3 text-sm outline-none focus:border-[#168447]" />
+              <div className="flex items-center gap-2 rounded-xl border border-[#E9E2D5] bg-white px-3 py-3 focus-within:border-[#168447]">
+                <Search size={18} className="text-[#686868]" />
+                <input
+                  type="search"
+                  autoFocus
+                  placeholder="Search groceries, kits..."
+                  className="w-full bg-transparent text-sm outline-none placeholder:text-[#999]"
+                />
+              </div>
             </div>
           )}
 
-          <nav className="hidden items-center gap-7 pb-3 md:flex">
-            <Link href="/" className="text-sm font-semibold text-[#168447]">Home</Link>
-            <Link href="/kits" className="text-sm text-[#202124] hover:text-[#168447]">Grocery Kits</Link>
-            
-            <Link href="/contact" className="text-sm text-[#202124] hover:text-[#168447]">Contact</Link>
-            <Link href="/more" className="flex items-center gap-2 text-sm text-[#202124] hover:text-[#800020]">More <Menu size={15} /></Link>
-          </nav>
-
+          {/* HAMBURGER MENU */}
           {menuOpen && (
             <div className="border-t border-[#E9E2D5] py-3">
-              <Link href="/contact" className="block rounded-lg px-3 py-3 text-sm hover:bg-white">Contact us</Link>
-              <Link href="/delivery-policy" className="block rounded-lg px-3 py-3 text-sm hover:bg-white">Delivery policy</Link>
-              <Link href="/terms-and-conditions" className="block rounded-lg px-3 py-3 text-sm hover:bg-white">Terms &amp; conditions</Link>
-              <Link href="/admin/login" className="mt-1 flex items-center gap-2 rounded-lg border border-[#E9D9B8] bg-[#FFF8E8] px-3 py-3 text-sm font-bold text-[#800020] hover:bg-[#F7EACB]">
+              <Link
+                href="/contact"
+                onClick={() => setMenuOpen(false)}
+                className="block rounded-lg px-3 py-3 text-sm text-[#202124] transition-colors hover:bg-white"
+              >
+                Contact us
+              </Link>
+
+              {/* ABOUT RASHID MEGA MART */}
+              <Link
+                href="/about"
+                onClick={() => setMenuOpen(false)}
+                className="flex items-center gap-2 rounded-lg px-3 py-3 text-sm font-semibold text-[#168447] transition-colors hover:bg-white"
+              >
+                <Info size={17} />
+                About Rashid Mega Mart
+              </Link>
+
+              <Link
+                href="/delivery-policy"
+                onClick={() => setMenuOpen(false)}
+                className="block rounded-lg px-3 py-3 text-sm text-[#202124] transition-colors hover:bg-white"
+              >
+                Delivery policy
+              </Link>
+
+              <Link
+                href="/terms-and-conditions"
+                onClick={() => setMenuOpen(false)}
+                className="block rounded-lg px-3 py-3 text-sm text-[#202124] transition-colors hover:bg-white"
+              >
+                Terms &amp; conditions
+              </Link>
+
+              <Link
+                href="/admin/login"
+                onClick={() => setMenuOpen(false)}
+                className="mt-1 flex items-center gap-2 rounded-lg border border-[#E9D9B8] bg-[#FFF8E8] px-3 py-3 text-sm font-bold text-[#800020] transition-colors hover:bg-[#F7EACB]"
+              >
                 <ShieldCheck size={17} />
                 Admin Login
               </Link>
@@ -113,36 +248,41 @@ export default function Navbar() {
         </div>
       </header>
 
-      <nav aria-label="Main navigation" className="fixed inset-x-0 bottom-0 z-50 border-t border-[#E9E2D5] bg-[#FAF7EF]/95 px-2 pb-[env(safe-area-inset-bottom)] pt-2 backdrop-blur-lg md:hidden">
+      <div className="h-14" />
+
+      <nav
+        aria-label="Main navigation"
+        className="fixed inset-x-0 bottom-0 z-50 border-t border-[#E9E2D5] bg-[#FAF7EF]/95 px-2 pb-[env(safe-area-inset-bottom)] pt-2 backdrop-blur-lg md:hidden"
+      >
         <div className="mx-auto grid max-w-lg grid-cols-5">
-          {navigation.map(({ label, href, icon: Icon }) =>
-            label === "More" ? (
-              <Link
-                key={label}
-                href="/more"
-                aria-label="More information"
-                className="relative flex flex-col items-center gap-1 py-1.5 text-[#686868] transition hover:text-[#800020]"
-              >
-                <Icon size={21} strokeWidth={2} />
-                <span className="text-[10px] font-medium">More</span>
-              </Link>
-            ) : (
-              <Link key={label} href={href} className="relative flex flex-col items-center gap-1 py-1.5 text-[#686868] transition hover:text-[#168447]">
-                <Icon size={21} strokeWidth={label === "Home" ? 2.5 : 2} className={label === "Home" ? "text-[#168447]" : ""} />
-                {label === "Cart" && itemCount > 0 && (
-                  <span className="absolute left-1/2 top-0 ml-2 flex h-4 min-w-4 items-center justify-center rounded-full bg-[#800020] px-1 text-[9px] font-bold text-white">{itemCount}</span>
-                )}
-                <span className="text-[10px] font-medium">{label}</span>
-              </Link>
-            )
-          )}
+          {navigation.map(({ label, href, icon: Icon }) => (
+            <Link
+              key={label}
+              href={href}
+              aria-label={
+                label === "Cart"
+                  ? `Cart, ${itemCount} items`
+                  : label
+              }
+              className="relative flex flex-col items-center gap-1 py-1.5 text-[#686868] transition-colors hover:text-[#168447]"
+            >
+              <Icon
+                size={21}
+                strokeWidth={label === "Home" ? 2.5 : 2}
+                className={label === "Home" ? "text-[#168447]" : ""}
+              />
+
+              {label === "Cart" && itemCount > 0 && (
+                <span className="absolute left-1/2 top-0 ml-2 flex h-4 min-w-4 items-center justify-center rounded-full bg-[#800020] px-1 text-[9px] font-bold text-white">
+                  {itemCount}
+                </span>
+              )}
+
+              <span className="text-[10px] font-medium">{label}</span>
+            </Link>
+          ))}
         </div>
       </nav>
     </>
   );
 }
-
-
-
-
-

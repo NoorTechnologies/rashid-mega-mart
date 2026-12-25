@@ -1,4 +1,6 @@
-﻿"use client";
+"use client";
+
+import Image from "next/image";
 
 const CLIENT_ID = process.env.NEXT_PUBLIC_BRANDFETCH_CLIENT_ID;
 
@@ -21,10 +23,12 @@ const brands = [
 function BrandLogo({ name, domain }: { name: string; domain: string }) {
   return (
     <div className="flex h-14 min-w-[125px] items-center justify-center px-5 sm:min-w-[150px]">
-      <img
+      <Image
         src={`https://cdn.brandfetch.io/domain/${domain}/theme/dark/logo.png?c=${CLIENT_ID}`}
         alt={name}
-        loading="lazy"
+        width={140}
+        height={40}
+        unoptimized
         referrerPolicy="origin"
         className="max-h-9 max-w-[115px] object-contain sm:max-w-[135px]"
         onError={(event) => {
@@ -54,7 +58,7 @@ export default function BrandMarquee() {
       </div>
 
       <div className="group flex overflow-hidden">
-        <div className="flex w-max shrink-0 animate-[brand-marquee_42s_linear_infinite] items-center group-hover:[animation-play-state:paused]">
+        <div className="flex w-max shrink-0 animate-[brand-marquee_42s_linear_infinite] items-center ">
           {[...brands, ...brands].map((brand, index) => (
             <div key={`${brand.name}-${index}`} className="flex items-center">
               <BrandLogo {...brand} />
@@ -73,13 +77,8 @@ export default function BrandMarquee() {
             transform: translateX(-50%);
           }
         }
-
-        @media (prefers-reduced-motion: reduce) {
-          div {
-            animation-play-state: paused !important;
-          }
-        }
       `}</style>
     </section>
   );
 }
+

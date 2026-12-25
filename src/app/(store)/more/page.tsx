@@ -1,5 +1,6 @@
-﻿"use client";
+"use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import {
   ArrowUpRight,
@@ -286,9 +287,12 @@ export default function MorePage() {
               rel="noopener noreferrer"
               className="inline-flex min-h-11 shrink-0 items-center justify-center gap-2.5 rounded-full bg-[#F7C928] px-5 text-sm font-extrabold text-[#202124] transition hover:bg-white"
             >
-              <img
+              <Image
                 src="/Whatsapp-3d.svg"
                 alt=""
+                width={20}
+                height={20}
+                unoptimized
                 className="h-5 w-5 object-contain"
               />
               Chat on WhatsApp

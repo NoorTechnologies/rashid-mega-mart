@@ -1,0 +1,92 @@
+﻿RASHID MEGA MART - PROJECT STRUCTURE
+Generated from source and public folders only.
+
+========== SRC ==========
+Folder PATH listing for volume Shahabj Microsoft OS
+Volume serial number is 00000275 8A49:FA82
+C:\USERS\MOHAM\DESKTOP\RASHID-MART-V1\SRC
++---app
+|   |   favicon.ico
+|   |   globals.css
+|   |   layout.tsx
+|   |   not-found.tsx
+|   |   
+|   +---(store)
+|   |   |   layout.tsx
+|   |   |   page.tsx
+|   |   |   
+|   |   +---about
+|   |   |       page.tsx
+|   |   |       
+|   |   +---cart
+|   |   |       page.tsx
+|   |   |       
+|   |   +---checkout
+|   |   |       page.tsx
+|   |   |       
+|   |   +---contact
+|   |   |       page.tsx
+|   |   |       
+|   |   +---kits
+|   |   |   |   page.tsx
+|   |   |   |   
+|   |   |   \---[slug]
+|   |   |           page.tsx
+|   |   |           
+|   |   \---more
+|   |           page.tsx
+|   |           
+|   \---admin
+|       |   page.tsx
+|       |   
+|       \---login
+|               page.tsx
+|               
++---components
+|   |   Footer.tsx
+|   |   
+|   +---home
+|   |       BrandMarquee.tsx
+|   |       FAQSection.tsx
+|   |       GoogleReviewsSection.tsx
+|   |       GroceryBagScrollSection.tsx
+|   |       GroceryKitCarousel.tsx
+|   |       HeroSection.tsx
+|   |       HowItWorksSection.tsx
+|   |       
+|   +---kits
+|   |       KitDetailActions.tsx
+|   |       
+|   +---layout
+|   |       Loader.tsx
+|   |       Navbar.tsx
+|   |       
+|   \---providers
+|           SmoothScrollProvider.tsx
+|           
++---context
+|       CartContext.tsx
+|       
+\---data
+        kits.ts
+        
+
+========== PUBLIC ==========
+Folder PATH listing for volume Shahabj Microsoft OS
+Volume serial number is 000002A0 8A49:FA82
+C:\USERS\MOHAM\DESKTOP\RASHID-MART-V1\PUBLIC
+|   hero.png
+|   old-hero-reference.png
+|   Whatsapp-3d.svg
+|   
++---images
+|       logo.png
+|       Rashid Mega Mart Grocery Bag.png
+|       
++---Noor
+|       al-noor-partner-banner.webp.png
+|       Stamp.png
+|       
+\---videos
+        grocery-bag-filling.mp4
+        

@@ -1,10 +1,14 @@
 ﻿import Image from "next/image";
 import Link from "next/link";
-import { MapPin, Phone, ArrowUpRight, ShoppingBag, ShieldCheck, FileText } from "lucide-react";
+import { MapPin, Phone, ArrowUpRight, ShoppingBag } from "lucide-react";
 
 const WHATSAPP_NUMBER = "918962531603";
-const WHATSAPP_URL = "https://wa.me/" + WHATSAPP_NUMBER;
+const WHATSAPP_URL = `https://wa.me/${WHATSAPP_NUMBER}`;
 const STORE_MAP_URL = "https://maps.app.goo.gl/peGoceS36ZfBqKsdA";
+
+// Replace with your exact Google Maps Embed URL (Share -> Embed a map -> src)
+const STORE_MAP_EMBED_URL =
+  "https://www.google.com/maps?q=Rashid+Mega+Mart&output=embed";
 
 const quickLinks = [
   { label: "Home", href: "/" },
@@ -13,111 +17,196 @@ const quickLinks = [
 ];
 
 const policyLinks = [
-  { label: "Privacy Policy", href: "/privacy-policy", icon: ShieldCheck },
-  { label: "Terms & Conditions", href: "/terms-and-conditions", icon: FileText },
-  { label: "Returns & Refunds", href: "/returns-refunds", icon: FileText },
-  { label: "Shipping & Delivery", href: "/delivery-policy", icon: ShoppingBag },
+  { label: "Privacy", href: "/privacy-policy" },
+  { label: "Terms", href: "/terms-and-conditions" },
+  { label: "Returns", href: "/returns-refunds" },
+  { label: "Delivery", href: "/delivery-policy" },
 ];
 
 export default function Footer() {
   return (
-    <footer className="relative overflow-hidden border-t border-[#800020]/10 bg-[#FAF7EF] text-center text-[#202124]">
-      <div className="h-1 bg-gradient-to-r from-[#800020] via-[#F7C928] to-[#800020]" />
+    <footer className="relative overflow-hidden border-t border-[#800020]/12 bg-[#FAF7EF] text-[#202124]">
+      {/* Top accent bar */}
+      <div className="h-[3px] w-full bg-gradient-to-r from-[#800020] via-[#F7C928] to-[#800020]" />
 
-      <div className="mx-auto max-w-7xl px-4 pb-5 pt-8 sm:px-6 sm:pb-7 sm:pt-10">
-        <div className="grid grid-cols-1 justify-items-center gap-7 sm:grid-cols-2 sm:gap-9 lg:grid-cols-4 lg:gap-10">
-          <div className="flex w-full max-w-sm flex-col items-center">
-            <Link href="/" aria-label="Rashid Mega Mart Home">
-              <Image src="/images/logo.png" alt="Rashid Mega Mart" width={240} height={90} className="mx-auto h-auto w-[145px] object-contain sm:w-[170px]" />
-            </Link>
-            <h2 className="mt-3 text-lg font-black leading-tight tracking-tight text-[#800020] sm:text-xl">
-              Grocery Kits Made
-              <span className="block text-[#806000]">Simple & Fresh.</span>
+      <div className="mx-auto max-w-7xl px-4 pb-5 pt-6 sm:px-6 sm:pb-7 sm:pt-10">
+        {/* Main Grid: compact on mobile, balanced 12-col editorial layout on desktop */}
+        <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 sm:gap-8 lg:grid-cols-12 lg:gap-8">
+          {/* Brand Column */}
+          <div className="flex flex-col items-center text-center sm:items-start sm:text-left lg:col-span-4">
+            <div className="flex w-full items-center justify-between gap-3 sm:flex-col sm:items-start sm:justify-start">
+              <Link href="/" aria-label="Rashid Mega Mart Home" className="shrink-0">
+                <Image
+                  src="/images/logo.png"
+                  alt="Rashid Mega Mart"
+                  width={240}
+                  height={90}
+                  className="h-auto w-[118px] object-contain sm:w-[162px]"
+                />
+              </Link>
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-[#F7C928]/50 bg-[#FAF0C8]/80 px-2.5 py-1 text-[10px] font-bold tracking-wide text-[#800020]">
+                <ShoppingBag size={12} className="shrink-0" />
+                KIT PARTNER
+              </span>
+            </div>
+
+            <h2 className="mt-2.5 text-base font-black leading-snug tracking-tight text-[#800020] sm:mt-3.5 sm:text-xl">
+              Grocery Kits Made{" "}
+              <span className="text-[#806000]">Simple &amp; Fresh.</span>
             </h2>
-            <p className="mt-2 max-w-xs text-xs leading-5 text-[#686868] sm:text-sm sm:leading-6">
-              Your trusted neighbourhood destination for thoughtfully packed grocery kits and easy ordering.
+
+            <p className="mt-1.5 max-w-sm text-xs leading-relaxed text-[#686868] sm:text-sm">
+              Thoughtfully packed everyday kits with fast neighbourhood ordering.
             </p>
-            <div className="mt-3 inline-flex items-center justify-center gap-2 rounded-full border border-[#F7C928]/30 bg-[#FAF0C8]/60 px-3 py-2">
-              <ShoppingBag size={14} className="shrink-0 text-[#800020]" />
-              <span className="text-[10px] font-bold tracking-wide text-[#800020]">YOUR GROCERY KIT PARTNER</span>
+          </div>
+
+          {/* Links Columns */}
+          <div className="grid grid-cols-2 gap-4 rounded-2xl border border-[#800020]/10 bg-white/60 p-3.5 text-left sm:border-0 sm:bg-transparent sm:p-0 lg:col-span-3">
+            <div>
+              <h3 className="text-[11px] font-extrabold uppercase tracking-[0.14em] text-[#800020]">
+                Explore
+              </h3>
+              <ul className="mt-2.5 space-y-1.5 sm:space-y-2.5">
+                {quickLinks.map((link) => (
+                  <li key={link.href}>
+                    <Link
+                      href={link.href}
+                      className="inline-flex items-center text-xs font-medium text-[#4A4B4F] transition-colors hover:text-[#800020] sm:text-sm"
+                    >
+                      {link.label}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </div>
+
+            <div>
+              <h3 className="text-[11px] font-extrabold uppercase tracking-[0.14em] text-[#800020]">
+                Policies
+              </h3>
+              <ul className="mt-2.5 space-y-1.5 sm:space-y-2.5">
+                {policyLinks.map(({ label, href }) => (
+                  <li key={href}>
+                    <Link
+                      href={href}
+                      className="inline-flex items-center text-xs font-medium text-[#4A4B4F] transition-colors hover:text-[#800020] sm:text-sm"
+                    >
+                      {label}
+                    </Link>
+                  </li>
+                ))}
+                <li>
+                  <a
+                    href={WHATSAPP_URL}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1 text-xs font-semibold text-[#168447] transition-colors hover:text-[#800020] sm:text-sm"
+                  >
+                    Support
+                    <ArrowUpRight size={13} />
+                  </a>
+                </li>
+              </ul>
             </div>
           </div>
 
-          <div className="w-full">
-            <h3 className="text-xs font-extrabold uppercase tracking-[0.14em] text-[#800020] sm:text-sm">Explore</h3>
-            <ul className="mt-3 flex flex-wrap items-center justify-center gap-x-4 gap-y-2 sm:flex-col sm:gap-3">
-              {quickLinks.map((link) => (
-                <li key={link.href}>
-                  <Link href={link.href} className="text-xs text-[#686868] transition-colors hover:text-[#800020] sm:text-sm">{link.label}</Link>
-                </li>
-              ))}
-            </ul>
-          </div>
-
-          <div className="w-full">
-            <h3 className="text-xs font-extrabold uppercase tracking-[0.14em] text-[#800020] sm:text-sm">Help & Policies</h3>
-            <ul className="mt-3 flex flex-wrap items-center justify-center gap-x-4 gap-y-3 sm:flex-col sm:gap-3">
-              <li>
-                <a href={WHATSAPP_URL} target="_blank" rel="noopener noreferrer" className="text-xs text-[#686868] transition-colors hover:text-[#800020] sm:text-sm">Contact Us</a>
-              </li>
-              {policyLinks.map(({ label, href }) => (
-                <li key={href}>
-                  <Link href={href} className="text-xs text-[#686868] transition-colors hover:text-[#800020] sm:text-sm">{label}</Link>
-                </li>
-              ))}
-            </ul>
-          </div>
-
-          <div className="w-full max-w-sm rounded-2xl border border-[#800020]/10 bg-[#FAF0C8]/40 p-4 sm:p-5">
-            <h3 className="text-xs font-extrabold uppercase tracking-[0.14em] text-[#800020] sm:text-sm">Visit Our Store</h3>
-            <a
-              href={STORE_MAP_URL}
-              target="_blank"
-              rel="noopener noreferrer"
-              aria-label="Find Rashid Mega Mart on Google Maps"
-              className="group mt-3 flex items-center gap-3 rounded-xl border border-[#168447]/20 bg-[#FAF7EF] p-3 text-left transition hover:border-[#168447]/50 hover:shadow-sm"
-            >
-              <span className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-[#168447]/10 text-[#168447] transition group-hover:bg-[#168447] group-hover:text-white">
-                <MapPin size={21} />
-              </span>
-              <span className="min-w-0 flex-1">
-                <span className="block text-xs font-extrabold text-[#202124]">Find Us on Google Maps</span>
-                <span className="mt-1 block text-[10px] text-[#686868]">Open store location & get directions</span>
-              </span>
-              <ArrowUpRight size={16} className="shrink-0 text-[#168447]" />
-            </a>
-            <div className="mt-4 flex flex-col items-center gap-1.5">
-              <Phone size={17} className="text-[#800020]" />
-              <div>
-                <p className="text-xs font-bold text-[#202124]">Call / WhatsApp</p>
-                <a href={WHATSAPP_URL} target="_blank" rel="noopener noreferrer" className="mt-1 inline-block text-xs text-[#686868] transition hover:text-[#168447]">+91 89625 31603</a>
+          {/* Real Map + Contact Column */}
+          <div className="overflow-hidden rounded-2xl border border-[#800020]/12 bg-[#FAF0C8]/45 shadow-sm sm:col-span-2 lg:col-span-5">
+            <div className="flex items-center justify-between gap-2 border-b border-[#800020]/10 px-3.5 py-2.5">
+              <div className="flex items-center gap-2 text-left">
+                <span className="flex size-7 items-center justify-center rounded-lg bg-[#800020] text-white">
+                  <MapPin size={14} />
+                </span>
+                <div>
+                  <h3 className="text-xs font-extrabold tracking-wide text-[#800020]">
+                    Visit Our Store
+                  </h3>
+                  <p className="text-[10px] text-[#686868]">
+                    Interactive live map &amp; directions
+                  </p>
+                </div>
               </div>
+
+              <a
+                href={STORE_MAP_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1 rounded-lg border border-[#800020]/15 bg-white px-2.5 py-1 text-[11px] font-bold text-[#800020] transition hover:bg-[#800020] hover:text-white"
+              >
+                Directions
+                <ArrowUpRight size={12} />
+              </a>
+            </div>
+
+            <div className="relative h-[132px] w-full bg-[#EAE4D3] sm:h-[156px]">
+              <iframe
+                title="Rashid Mega Mart Location Map"
+                src={STORE_MAP_EMBED_URL}
+                loading="lazy"
+                referrerPolicy="no-referrer-when-downgrade"
+                className="h-full w-full border-0"
+                allowFullScreen
+              />
+            </div>
+
+            <div className="flex flex-wrap items-center justify-between gap-2 px-3.5 py-2.5 text-xs">
+              <a
+                href={WHATSAPP_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1.5 font-bold text-[#202124] transition hover:text-[#168447]"
+              >
+                <Phone size={13} className="text-[#800020]" />
+                +91 89625 31603
+              </a>
+              <span className="text-[10px] font-semibold uppercase tracking-wider text-[#806000]">
+                Call or WhatsApp
+              </span>
             </div>
           </div>
         </div>
 
-        <div className="mx-auto mt-7 flex max-w-3xl flex-col items-center gap-3 rounded-2xl bg-[#800020] p-4 text-center shadow-[0_10px_28px_rgba(128,0,32,0.12)] sm:mt-8 sm:px-6 sm:py-5">
+        {/* Compact WhatsApp CTA Strip */}
+        <div className="mt-5 flex flex-col items-center justify-between gap-3 rounded-2xl bg-[#800020] px-4 py-3.5 text-center shadow-[0_10px_24px_rgba(128,0,32,0.14)] sm:mt-7 sm:flex-row sm:px-6 sm:py-4 sm:text-left">
           <div>
-            <h3 className="text-sm font-extrabold text-white sm:text-base">Need help with your shopping?</h3>
-            <p className="mt-1 text-[11px] text-white/75 sm:text-xs">Connect with our team on WhatsApp.</p>
+            <h3 className="text-sm font-extrabold text-white sm:text-base">
+              Need help with your grocery kit?
+            </h3>
+            <p className="text-[11px] text-white/80 sm:text-xs">
+              Instant ordering &amp; support from our team on WhatsApp.
+            </p>
           </div>
-          <a href={WHATSAPP_URL} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-10 w-full max-w-[220px] items-center justify-center gap-2 rounded-xl bg-white px-4 py-2.5 text-xs font-extrabold text-[#800020] transition hover:bg-[#FAF0C8] active:scale-[0.98] sm:min-h-11 sm:w-auto sm:px-5 sm:py-3 sm:text-sm">
-            <Image src="/Whatsapp-3d.svg" alt="" width={23} height={23} unoptimized className="size-5 object-contain" />
+
+          <a
+            href={WHATSAPP_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex h-10 w-full items-center justify-center gap-2 rounded-xl bg-white px-4 text-xs font-extrabold text-[#800020] transition hover:bg-[#FAF0C8] active:scale-[0.98] sm:h-11 sm:w-auto sm:px-5 sm:text-sm"
+          >
+            <Image
+              src="/Whatsapp-3d.svg"
+              alt=""
+              width={20}
+              height={20}
+              unoptimized
+              className="size-5 object-contain"
+            />
             Chat With Us
-            <ArrowUpRight size={16} />
+            <ArrowUpRight size={15} />
           </a>
         </div>
 
-        <div className="mt-6 flex flex-col items-center justify-center gap-2 border-t border-[#800020]/10 pt-4 text-center sm:mt-7 sm:pt-5">
-          <p className="text-[10px] text-[#686868] sm:text-xs">© {new Date().getFullYear()} Rashid Mega Mart. All rights reserved.</p>
-          <span className="text-[10px] font-semibold text-[#806000]">Made for your everyday needs</span>
-          <h3 className="mt-3 text-xl font-black tracking-tight text-[#800020] sm:text-2xl md:text-3xl">Proudly Made & Distributed By</h3>
+        {/* Bottom Bar */}
+        <div className="mt-4 flex flex-col items-center justify-between gap-2 border-t border-[#800020]/10 pt-3.5 text-center sm:mt-6 sm:flex-row sm:pt-4 sm:text-left">
+          <p className="text-[11px] text-[#686868]">
+            © {new Date().getFullYear()} Rashid Mega Mart. All rights reserved.
+          </p>
+          <p className="text-[11px] font-bold tracking-tight text-[#800020]">
+            Proudly Made &amp; Distributed By{" "}
+            <span className="text-[#806000]">Noor Technologies</span>
+          </p>
         </div>
       </div>
     </footer>
   );
 }
-
-
-
-

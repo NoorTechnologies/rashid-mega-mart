@@ -1,13 +1,13 @@
-﻿"use client";
+"use client";
 
 import { useEffect, useMemo, useState } from "react";
 import Image from "next/image";
 import {
   LayoutDashboard, ShoppingBag, Package, Boxes, Settings, TrendingUp,
   Search, Bell, Menu, X, ChevronDown, ArrowUpRight, ArrowDownRight,
-  Clock3, CheckCircle2, Truck, IndianRupee, Plus, MoreHorizontal,
-  SlidersHorizontal, Download, Pencil, Trash2, Check, CheckCheck,
-  AlertTriangle, RotateCcw, Eye, PackageCheck,
+  Clock3, IndianRupee, Plus,
+  SlidersHorizontal, Download, Pencil, Trash2, Check,
+  AlertTriangle, RotateCcw, Eye,
 } from "lucide-react";
 
 type Section = "Dashboard" | "Orders" | "Grocery Kits" | "Products" | "Analytics" | "Settings";
@@ -99,7 +99,7 @@ const navigation = [
 ];
 
 const formatPrice = (value: number) =>
-  `₹${value.toLocaleString("en-IN")}`;
+  `â‚¹${value.toLocaleString("en-IN")}`;
 
 function readStorage<T>(key: string, fallback: T): T {
   try {
@@ -183,12 +183,16 @@ export default function AdminPage() {
   const [settingsError, setSettingsError] = useState("");
 
   useEffect(() => {
-    setOrderRecords(readStorage("rmm-admin-orders", initialOrders));
-    setKitRecords(readStorage("rmm-admin-kits", initialKits));
-    setProductRecords(readStorage("rmm-admin-products", initialProducts));
-    setNotifications(readStorage("rmm-admin-notifications", initialNotices));
-    setSettings(readStorage("rmm-admin-settings", defaultSettings));
-    setReady(true);
+    const timeoutId = window.setTimeout(() => {
+      setOrderRecords(readStorage("rmm-admin-orders", initialOrders));
+      setKitRecords(readStorage("rmm-admin-kits", initialKits));
+      setProductRecords(readStorage("rmm-admin-products", initialProducts));
+      setNotifications(readStorage("rmm-admin-notifications", initialNotices));
+      setSettings(readStorage("rmm-admin-settings", defaultSettings));
+      setReady(true);
+    }, 0);
+
+    return () => window.clearTimeout(timeoutId);
   }, []);
 
   useEffect(() => {
@@ -548,7 +552,7 @@ export default function AdminPage() {
               <section className="mt-6 overflow-hidden rounded-2xl border border-[#EAE4D9] bg-white">
                 <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#F0ECE4] p-5">
                   <div><h3 className="font-extrabold">Recent orders</h3><p className="mt-1 text-xs text-[#96918A]">Latest preview order activity</p></div>
-                  <button onClick={() => navigate("Orders")} className="text-xs font-extrabold text-[#168447] hover:underline">View all orders →</button>
+                  <button onClick={() => navigate("Orders")} className="text-xs font-extrabold text-[#168447] hover:underline">View all orders â†’</button>
                 </div>
                 <OrderTable rows={orderRecords.slice(0, 4)} onStatusChange={updateOrderStatus} />
               </section>
@@ -705,7 +709,7 @@ export default function AdminPage() {
           )}
 
           <footer className="mt-8 flex flex-wrap items-center justify-between gap-2 border-t border-[#EAE4D9] py-5 text-[10px] font-semibold text-[#A09A90]">
-            <span>© {new Date().getFullYear()} Rashid Mega Mart · Admin preview</span>
+            <span>Â© {new Date().getFullYear()} Rashid Mega Mart Â· Admin preview</span>
             <div className="flex items-center gap-2">
               <Image src="/Noor/Stamp.png" alt="Al Noor Technologies" width={100} height={38} className="h-7 w-[76px] object-contain" />
               <span>Managed by Al Noor Technologies</span>

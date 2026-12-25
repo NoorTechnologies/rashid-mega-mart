@@ -1,4 +1,4 @@
-﻿import Image from "next/image";
+import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft, Package, ShieldCheck, Truck } from "lucide-react";
@@ -60,7 +60,7 @@ export default async function KitDetailPage({
 
             <div className="mt-7 border-t border-[#E9E2D5] pt-5">
               <div className="mb-4 flex items-center justify-between">
-                <h2 className="text-lg font-extrabold text-[#202124]">What's inside this kit?</h2>
+                <h2 className="text-lg font-extrabold text-[#202124]">What&apos;s inside this kit?</h2>
                 <span className="rounded-full bg-[#E8F3E9] px-3 py-1 text-xs font-bold text-[#168447]">{kit.items.length} items</span>
               </div>
 
