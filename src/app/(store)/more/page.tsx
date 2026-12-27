@@ -41,14 +41,7 @@ const quickLinks = [
     icon: Phone,
     tone: "bg-[#F8E9EC] text-[#800020]",
   },
-  {
-    title: "About Rashid Mega Mart",
-    description: "Our story, promise and values",
-    href: "/about",
-    icon: Store,
-    tone: "bg-[#F8E9EC] text-[#800020]",
-  },
-];
+  ];
 
 const information = [
   {

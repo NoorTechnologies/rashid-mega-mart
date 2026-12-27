@@ -1,4 +1,4 @@
-﻿import Image from "next/image";
+import Image from "next/image";
 import Link from "next/link";
 import { ArrowDown, ArrowUpRight, Package, ShieldCheck } from "lucide-react";
 import { groceryKits } from "@/data/kits";
@@ -7,6 +7,7 @@ const presentation = [
   { number: "01", tag: "SMART SAVINGS", accent: "bg-[#F2E9D9]" },
   { number: "02", tag: "FAMILY PICK", accent: "bg-[#EAEDE1]" },
   { number: "03", tag: "BEST VALUE", accent: "bg-[#F1E2D9]" },
+  { number: "04", tag: "SPECIAL KIT", accent: "bg-[#EAE5F0]" },
 ];
 
 const kits = groceryKits.map((kit, index) => ({
@@ -84,16 +85,14 @@ export default function KitsPage() {
                   </span>
                   <div className="flex h-20 w-20 items-center justify-center rounded-full bg-white/90 shadow-sm sm:h-24 sm:w-24">
                     <Image
-                      src="/images/logo.png"
-                      alt="Rashid Mega Mart"
+                      src="/images/Rashid%20Mega%20Mart%20Grocery%20Bag.png"
+                      alt="Rashid Mega Mart grocery kit bag"
                       width={110}
                       height={110}
                       className="h-16 w-16 object-contain sm:h-20 sm:w-20"
                     />
                   </div>
-                  <span className="absolute bottom-2 right-3 text-[8px] font-medium text-[#777]">
-                    Product photo coming soon
-                  </span>
+                  
                 </div>
 
                 <div className="p-4 sm:p-5">
@@ -145,3 +144,4 @@ export default function KitsPage() {
     </main>
   );
 }
+

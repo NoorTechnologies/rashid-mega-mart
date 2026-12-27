@@ -1,19 +1,19 @@
-﻿import type { Metadata } from "next";
-import { Plus_Jakarta_Sans } from "next/font/google";
+import type { Metadata } from "next";
+import { Roboto } from "next/font/google";
 import "./globals.css";
 import Loader from "@/components/layout/Loader";
 import SmoothScrollProvider from "@/components/providers/SmoothScrollProvider";
 
-const plusJakarta = Plus_Jakarta_Sans({
-  weight: ["400", "500", "600", "700", "800"],
+const roboto = Roboto({
   subsets: ["latin"],
+  weight: ["400", "500", "700", "900"],
+  variable: "--font-roboto",
   display: "swap",
-  variable: "--font-plus-jakarta",
 });
 
 export const metadata: Metadata = {
-  title: "Rashid Mega Mart",
-  description: "Your everyday grocery shopping destination.",
+  title: "Rashid Mega Mart | Rewa",
+  description: "Grocery kits and everyday essentials delivered in Rewa.",
 };
 
 export default function RootLayout({
@@ -22,17 +22,11 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en">
-      <body className={`${plusJakarta.variable} font-sans antialiased`}>
-        <SmoothScrollProvider>
-          <Loader />
-          {children}
-        </SmoothScrollProvider>
+    <html lang="en" className={roboto.variable}>
+      <body className="font-sans antialiased bg-[#FAF7EF] text-[#202124]">
+        <Loader />
+        <SmoothScrollProvider>{children}</SmoothScrollProvider>
       </body>
     </html>
   );
 }
-
-
-
-

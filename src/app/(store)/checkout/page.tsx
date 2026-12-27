@@ -1,10 +1,11 @@
-﻿"use client";
+"use client";
 
 import { useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { ArrowLeft, MapPin, ShieldCheck } from "lucide-react";
 import { useCart } from "@/context/CartContext";
+import { getFirstOrderOfferStatus } from "@/lib/offers";
 import { groceryKits } from "@/data/kits";
 
 const WHATSAPP_NUMBER = "918962531603";
@@ -74,8 +75,12 @@ export default function CheckoutPage() {
       .filter(Boolean)
       .join("\n");
 
-    const whatsappUrl =
-      `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`;
+    const offerStatus = getFirstOrderOfferStatus(subtotal);
+const offerLine = offerStatus.eligible
+  ? "\nFirst-order offer: ₹50 off, please verify"
+  : "";
+const whatsappUrl =
+      `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(`${message}${offerLine}`)}`;
 
     window.location.href = whatsappUrl;
   }

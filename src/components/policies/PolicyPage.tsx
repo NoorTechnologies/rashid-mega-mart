@@ -3,7 +3,6 @@ import Link from "next/link";
 import {
   ArrowLeft,
   ArrowUpRight,
-  ShieldCheck,
   FileText,
 } from "lucide-react";
 
@@ -235,3 +234,4 @@ export default function PolicyPage({
     </main>
   );
 }
+

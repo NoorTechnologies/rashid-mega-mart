@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import { useRef } from "react";
 import Image from "next/image";
@@ -7,15 +7,25 @@ import { ArrowLeft, ArrowRight, ArrowUpRight, Package } from "lucide-react";
 import { groceryKits } from "@/data/kits";
 
 const presentation = [
-  { number: "01", tag: "SMART SAVINGS", accent: "bg-[#F2E9D9]" },
-  { number: "02", tag: "FAMILY PICK", accent: "bg-[#EAEDE1]" },
-  { number: "03", tag: "BEST VALUE", accent: "bg-[#F1E2D9]" },
+  { tag: "SMART SAVINGS", accent: "bg-[#F2E9D9]" },
+  { tag: "FAMILY PICK", accent: "bg-[#EAEDE1]" },
+  { tag: "ESSENTIAL KIT", accent: "bg-[#E6EFEA]" },
+  { tag: "BEST VALUE", accent: "bg-[#F1E2D9]" },
+  { tag: "SPECIAL KIT", accent: "bg-[#EAE5F0]" },
+  { tag: "MONTHLY BAG", accent: "bg-[#E7ECF2]" },
+  { tag: "BULLET SACK", accent: "bg-[#F3EAE4]" },
+  { tag: "GRAND PROVISION", accent: "bg-[#EDE6EE]" },
 ];
 
-const kits = groceryKits.map((kit, index) => ({
-  ...kit,
-  ...presentation[index],
-}));
+const kits = groceryKits.map((kit, index) => {
+  const style = presentation[index % presentation.length];
+  return {
+    ...kit,
+    number: String(index + 1).padStart(2, "0"),
+    tag: style.tag,
+    accent: style.accent,
+  };
+});
 
 export default function GroceryKitCarousel() {
   const trackRef = useRef<HTMLDivElement>(null);
@@ -92,8 +102,8 @@ export default function GroceryKitCarousel() {
                 </span>
                 <div className="relative flex h-28 w-28 items-center justify-center rounded-full bg-white/80 shadow-[0_12px_30px_rgba(30,30,20,0.08)] sm:h-32 sm:w-32">
                   <Image
-                    src="/images/logo.png"
-                    alt="Rashid Mega Mart"
+                    src="/images/Rashid%20Mega%20Mart%20Grocery%20Bag.png"
+                    alt="Rashid Mega Mart grocery kit bag"
                     width={120}
                     height={120}
                     className="h-24 w-24 object-contain sm:h-28 sm:w-28"
@@ -166,3 +176,4 @@ export default function GroceryKitCarousel() {
     </section>
   );
 }
+

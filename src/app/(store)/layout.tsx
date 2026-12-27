@@ -1,6 +1,8 @@
-﻿import Navbar from "@/components/layout/Navbar";
+import RouteFade from "@/components/transitions/RouteFade";
+import Navbar from "@/components/layout/Navbar";
 import Footer from "@/components/Footer";
 import { CartProvider } from "@/context/CartContext";
+import ReferFloatingBanner from "@/components/referral/ReferFloatingBanner";
 
 export default function StoreLayout({
   children,
@@ -12,10 +14,11 @@ export default function StoreLayout({
       <Navbar />
 
       <main className="w-full">
-        {children}
+        <RouteFade variant="store">{children}</RouteFade>
       </main>
 
       <Footer />
+      <ReferFloatingBanner referralCode="RASHID50" />
     </CartProvider>
   );
 }
