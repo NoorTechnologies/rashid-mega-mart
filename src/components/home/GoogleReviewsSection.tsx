@@ -1,7 +1,26 @@
+
 "use client";
 
-import { useEffect, useState } from "react";
-import { ArrowLeft, ArrowRight, ArrowUpRight, Star, Quote, Pause, Play } from "lucide-react";
+import {
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  type PointerEvent,
+} from "react";
+import gsap from "gsap";
+import {
+  ArrowLeft,
+  ArrowRight,
+  ArrowUpRight,
+  Pause,
+  Play,
+  Star,
+} from "lucide-react";
+
+const REVIEW_URL = "https://maps.app.goo.gl/peGoceS36ZfBqKsdA";
+const IS_DEMO_DATA = true;
+const AUTOPLAY_DELAY = 6000;
 
 const reviews = [
   {
@@ -36,229 +55,439 @@ const reviews = [
     text: "Quality aur quantity dono mein koi compromise nahi. Ab har mahine yahin se kit lete hain.",
     initials: "PS",
   },
+  {
+    name: "Rahul Patel",
+    location: "Saman, Rewa",
+    timeAgo: "1 week ago",
+    rating: 5,
+    text: "Grocery kit mein daily use ki zaroori cheezein mil jaati hain. Ordering process bhi simple hai.",
+    initials: "RP",
+  },
+  {
+    name: "Neha Singh",
+    location: "Ratahara, Rewa",
+    timeAgo: "2 weeks ago",
+    rating: 5,
+    text: "Packing achhi thi aur saara samaan properly arranged tha. Family ke liye kaafi convenient.",
+    initials: "NS",
+  },
+  {
+    name: "Amit Gupta",
+    location: "Shilpi Plaza, Rewa",
+    timeAgo: "3 weeks ago",
+    rating: 5,
+    text: "WhatsApp par order details share karna easy raha. Delivery aur overall experience achha laga.",
+    initials: "AG",
+  },
+  {
+    name: "Sana Khan",
+    location: "Amahiya, Rewa",
+    timeAgo: "1 month ago",
+    rating: 5,
+    text: "Monthly grocery shopping ka time bach gaya. Kit mein ghar ki kaafi regular necessities aa gayi.",
+    initials: "SK",
+  },
+  {
+    name: "Vivek Tiwari",
+    location: "Chorhata, Rewa",
+    timeAgo: "4 days ago",
+    rating: 5,
+    text: "Order confirm karne se pehle details clear bata di gayi. Service helpful aur straightforward thi.",
+    initials: "VT",
+  },
+  {
+    name: "Ritika Mishra",
+    location: "Purkha, Rewa",
+    timeAgo: "6 days ago",
+    rating: 5,
+    text: "Grocery items neatly packed mile. Budget ke according kit choose karna bhi convenient laga.",
+    initials: "RM",
+  },
 ];
 
-function GoogleMark({ size = "sm" }: { size?: "sm" | "md" }) {
-  const cls =
-    size === "md"
-      ? "text-[20px] font-extrabold tracking-[-1.6px]"
-      : "text-[14px] font-extrabold tracking-[-1.1px]";
+const avatarColors = [
+  "bg-[#E8F0FE] text-[#1967D2]",
+  "bg-[#FCE8E6] text-[#C5221F]",
+  "bg-[#E6F4EA] text-[#137333]",
+  "bg-[#FEF7E0] text-[#B06000]",
+  "bg-[#F3E8FD] text-[#8430CE]",
+];
+
+const controlClass =
+  "grid size-10 shrink-0 place-items-center rounded-full border border-[#DADCE0] bg-white text-[#3C4043] transition hover:border-[#AEB4BB] hover:bg-[#F8F9FA] focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-[#4285F4] active:scale-95 sm:size-11";
+
+function GoogleLogo() {
   return (
-    <span className={`inline-flex leading-none ${cls}`}>
-      <span className="text-[#4285F4]">G</span>
-      <span className="text-[#EA4335]">o</span>
-      <span className="text-[#FBBC05]">o</span>
-      <span className="text-[#4285F4]">g</span>
-      <span className="text-[#34A853]">l</span>
-      <span className="text-[#EA4335]">e</span>
-    </span>
+    <div
+      className="flex items-center justify-center gap-2"
+      aria-label="Google"
+      role="img"
+    >
+      <svg
+        viewBox="0 0 48 48"
+        className="size-8 shrink-0 sm:size-9"
+        aria-hidden="true"
+      >
+        <path
+          fill="#4285F4"
+          d="M43.6 24.5c0-1.4-.1-2.8-.4-4.1H24v7.8h11c-.5 2.5-1.9 4.6-4.1 6v5h6.6c3.9-3.6 6.1-8.7 6.1-14.7Z"
+        />
+        <path
+          fill="#34A853"
+          d="M24 44c5.5 0 10.1-1.8 13.5-4.8l-6.6-5c-1.8 1.2-4.1 2-6.9 2-5.3 0-9.8-3.6-11.4-8.5H5.8v5.2C9.2 39.5 16 44 24 44Z"
+        />
+        <path
+          fill="#FBBC05"
+          d="M12.6 27.7a12 12 0 0 1 0-7.5V15H5.8a20 20 0 0 0 0 17.9l6.8-5.2Z"
+        />
+        <path
+          fill="#EA4335"
+          d="M24 11.7c3 0 5.7 1 7.8 3.1l5.9-5.9C34.1 5.5 29.5 3.5 24 3.5c-8 0-14.8 4.5-18.2 11.5l6.8 5.2c1.6-4.9 6.1-8.5 11.4-8.5Z"
+        />
+      </svg>
+
+      <span className="text-[27px] font-medium tracking-[-1.5px] sm:text-[30px]">
+        <span className="text-[#4285F4]">G</span>
+        <span className="text-[#EA4335]">o</span>
+        <span className="text-[#FBBC05]">o</span>
+        <span className="text-[#4285F4]">g</span>
+        <span className="text-[#34A853]">l</span>
+        <span className="text-[#EA4335]">e</span>
+      </span>
+    </div>
+  );
+}
+
+function GoogleStars({ rating }: { rating: number }) {
+  return (
+    <div
+      className="flex items-center gap-0.5 text-[#FABB05]"
+      role="img"
+      aria-label={`${rating} out of 5 stars`}
+    >
+      {Array.from({ length: rating }, (_, index) => (
+        <Star
+          key={index}
+          size={16}
+          fill="currentColor"
+          strokeWidth={0}
+          aria-hidden="true"
+        />
+      ))}
+    </div>
   );
 }
 
 export default function GoogleReviewsSection() {
   const [active, setActive] = useState(0);
+  const [visibleCount, setVisibleCount] = useState(1);
   const [paused, setPaused] = useState(false);
+  const [hovered, setHovered] = useState(false);
+  const [visible, setVisible] = useState(false);
 
-  const goTo = (index: number) => {
-    const total = reviews.length;
-    setActive(((index % total) + total) % total);
-  };
+  const rootRef = useRef<HTMLElement>(null);
+  const cardRefs = useRef<(HTMLElement | null)[]>([]);
+  const startX = useRef<number | null>(null);
 
+  const running = visible && !paused && !hovered;
+
+  const displayedReviews = Array.from(
+    { length: visibleCount },
+    (_, index) => ({
+      review: reviews[(active + index) % reviews.length],
+      reviewIndex: (active + index) % reviews.length,
+    })
+  );
+
+  const show = useCallback((index: number) => {
+    setActive((index + reviews.length) % reviews.length);
+    setPaused(true);
+  }, []);
+
+  const next = useCallback(() => {
+    show(active + 1);
+  }, [active, show]);
+
+  const previous = useCallback(() => {
+    show(active - 1);
+  }, [active, show]);
+
+  // Responsive visible card count.
   useEffect(() => {
-    if (paused) return;
-    const id = window.setInterval(() => {
-      setActive((prev) => (prev + 1) % reviews.length);
-    }, 4500);
-    return () => window.clearInterval(id);
-  }, [paused]);
+    const desktop = window.matchMedia("(min-width: 1024px)");
+    const tablet = window.matchMedia("(min-width: 640px)");
 
-  const current = reviews[active];
-  const nextReview = reviews[(active + 1) % reviews.length];
+    const updateCount = () => {
+      setVisibleCount(
+        desktop.matches ? 3 : tablet.matches ? 2 : 1
+      );
+    };
+
+    updateCount();
+
+    desktop.addEventListener("change", updateCount);
+    tablet.addEventListener("change", updateCount);
+
+    return () => {
+      desktop.removeEventListener("change", updateCount);
+      tablet.removeEventListener("change", updateCount);
+    };
+  }, []);
+
+  // Observe section visibility.
+  useEffect(() => {
+    const root = rootRef.current;
+    if (!root) return;
+
+    const observer = new IntersectionObserver(
+      ([entry]) => setVisible(entry.isIntersecting),
+      { threshold: 0.2 }
+    );
+
+    observer.observe(root);
+
+    return () => observer.disconnect();
+  }, []);
+
+  // Automatically advance by the number of visible cards.
+  useEffect(() => {
+    if (!running) return;
+
+    const interval = window.setInterval(() => {
+      setActive(
+        (current) => (current + visibleCount) % reviews.length
+      );
+    }, AUTOPLAY_DELAY);
+
+    return () => window.clearInterval(interval);
+  }, [running, visibleCount]);
+
+  // Animate cards with reduced-motion support.
+  useEffect(() => {
+    const cards = cardRefs.current.filter(
+      (card): card is HTMLElement => card !== null
+    );
+
+    if (!cards.length) return;
+
+    const media = gsap.matchMedia();
+
+    media.add(
+      "(prefers-reduced-motion: no-preference)",
+      () => {
+        gsap.fromTo(
+          cards,
+          { opacity: 0, y: 12 },
+          {
+            opacity: 1,
+            y: 0,
+            duration: 0.38,
+            stagger: 0.07,
+            ease: "power2.out",
+            clearProps: "all",
+          }
+        );
+      }
+    );
+
+    return () => media.revert();
+  }, [active, visibleCount]);
+
+  function swipeEnd(event: PointerEvent<HTMLDivElement>) {
+    if (startX.current === null) return;
+
+    const distance = event.clientX - startX.current;
+    startX.current = null;
+
+    if (Math.abs(distance) > 45) {
+      if (distance < 0) next();
+      else previous();
+    }
+  }
 
   return (
     <section
-      aria-label="Customer Google Reviews"
-      onMouseEnter={() => setPaused(true)}
-      onMouseLeave={() => setPaused(false)}
-      onFocusCapture={() => setPaused(true)}
-      onBlurCapture={() => setPaused(false)}
-      className="relative overflow-hidden bg-[#FAF7EF] py-7 sm:py-14 lg:py-18"
+      ref={rootRef}
+      aria-labelledby="reviews-heading"
+      className="overflow-hidden bg-[#FAF7EF] px-4 py-9 text-[#202124] sm:px-6 sm:py-12 lg:px-8 lg:py-14"
     >
-      <div className="pointer-events-none absolute -left-24 top-10 h-60 w-60 rounded-full bg-[#800020]/10 blur-3xl" />
-      <div className="pointer-events-none absolute -right-20 bottom-6 h-60 w-60 rounded-full bg-[#F7C928]/20 blur-3xl" />
+      <div className="mx-auto max-w-6xl">
+        <header className="mb-7 text-center sm:mb-9">
+          <GoogleLogo />
 
-      <div className="relative mx-auto max-w-[1320px] px-4 sm:px-8">
-        {/* Header */}
-        <div className="mb-4 flex flex-col justify-between gap-2 sm:mb-8 md:flex-row md:items-end">
-          <div>
-            <div className="mb-2.5 inline-flex items-center gap-2 rounded-full border border-[#800020]/15 bg-white/95 px-3 py-1.5 shadow-[0_8px_20px_-12px_rgba(128,0,32,0.35)]">
-              <GoogleMark size="sm" />
-              <span className="text-[10px] font-bold uppercase tracking-[0.14em] text-[#800020]">
-                Verified Voices
-              </span>
-            </div>
+          <h2
+            id="reviews-heading"
+            className="mt-3 text-[25px] font-semibold leading-tight tracking-[-0.8px] text-[#202124] sm:text-3xl"
+          >
+            What people are saying
+          </h2>
 
-            <h2 className="text-[26px] font-black leading-[1.04] tracking-[-0.05em] text-[#202124] sm:text-5xl lg:text-6xl">
-              Trust is built{" "}
-              <span className="font-serif font-normal italic text-[#800020]">
-                one order at a time.
-              </span>
-            </h2>
-          </div>
-
-          <p className="max-w-[300px] text-xs leading-5 text-[#686868] sm:text-sm">
-            Auto-rotating customer stories from Rewa families.
+          <p className="mx-auto mt-2 max-w-md text-sm leading-6 text-[#5F6368] sm:text-base">
+            Customer experiences from the Rashid Mega Mart community.
           </p>
-        </div>
 
-        {/* Main Grid */}
-        <div className="grid gap-3.5 sm:gap-5 lg:grid-cols-[0.78fr_1.5fr]">
-          {/* Burgundy + Gold Hero Card */}
-          <div className="flex flex-col justify-between rounded-2xl border border-[#F7C928]/40 bg-[radial-gradient(circle_at_top_right,rgba(247,201,40,0.24),transparent_55%),linear-gradient(155deg,#9E0B2F_0%,#800020_55%,#4B0012_100%)] p-4 text-white shadow-[0_22px_44px_-20px_rgba(128,0,32,0.55)] sm:min-h-[320px] sm:rounded-[28px] sm:p-8">
-            <div>
-              <div className="flex items-center justify-between gap-2">
-                <span className="text-[10px] font-extrabold uppercase tracking-[0.2em] text-[#F7C928]/95">
-                  Rashid Mega Mart
-                </span>
-                <span className="rounded-full border border-[#F7C928]/45 bg-[#F7C928]/15 px-2.5 py-0.5 text-[10px] font-extrabold text-[#F7C928]">
-                  5.0 ★
-                </span>
-              </div>
+          {IS_DEMO_DATA && (
+            <span className="mt-3 inline-flex items-center rounded-full border border-[#DADCE0] bg-white px-3 py-1 text-[11px] font-medium text-[#5F6368]">
+              Sample reviews · Demo content
+            </span>
+          )}
+        </header>
 
-              <h3 className="mt-2.5 text-xl font-black leading-tight tracking-[-0.03em] sm:mt-8 sm:text-4xl">
-                Your words make us better.
-              </h3>
-
-              <p className="mt-1.5 text-xs leading-relaxed text-white/80 sm:mt-3 sm:text-sm">
-                Shopped with us? Share your experience with Rewa.
-              </p>
-            </div>
-
-            <div className="mt-3.5 flex items-center justify-between gap-3 sm:mt-10 sm:flex-col sm:items-start">
-              <div className="hidden items-center gap-2 rounded-xl border border-white/80 bg-[#FAF7EF] px-3 py-1.5 sm:inline-flex">
-                <GoogleMark size="md" />
-                <span className="text-[11px] font-bold text-[#800020]">Reviews</span>
-              </div>
-
-              <a
-                href="https://maps.app.goo.gl/peGoceS36ZfBqKsdA"
-                target="_blank"
-                rel="noreferrer"
-                className="inline-flex h-10 items-center gap-2 rounded-xl bg-gradient-to-br from-[#FFE47A] via-[#F7C928] to-[#D9A20B] px-4 text-xs font-black text-[#2A040E] shadow-[0_12px_24px_-10px_rgba(247,201,40,0.75)] transition hover:brightness-105 active:scale-[0.98] sm:h-12 sm:px-6 sm:text-sm"
+        <div
+          onPointerEnter={(event) => {
+            if (event.pointerType === "mouse") setHovered(true);
+          }}
+          onPointerLeave={() => setHovered(false)}
+          onPointerDown={(event) => {
+            if (event.pointerType === "touch") {
+              startX.current = event.clientX;
+            }
+          }}
+          onPointerUp={swipeEnd}
+          onPointerCancel={() => {
+            startX.current = null;
+          }}
+          onFocusCapture={() => setPaused(true)}
+          aria-live="off"
+          className="min-w-0"
+        >
+          <div
+            className="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4 lg:grid-cols-3 lg:gap-5"
+            style={{ touchAction: "pan-y" }}
+          >
+            {displayedReviews.map(({ review, reviewIndex }) => (
+              <article
+                key={`${review.name}-${reviewIndex}`}
+                ref={(node) => {
+                  cardRefs.current[reviewIndex] = node;
+                }}
+                className="flex min-h-[220px] flex-col rounded-xl border border-[#DADCE0] bg-white p-4 shadow-[0_1px_3px_rgba(60,64,67,0.10)] transition-shadow duration-200 hover:shadow-[0_3px_12px_rgba(60,64,67,0.12)] sm:min-h-[235px] sm:p-5"
               >
-                Write a review
-                <ArrowUpRight size={15} />
-              </a>
-            </div>
-          </div>
-
-          {/* Auto-Changing Review Stage */}
-          <div className="flex min-w-0 flex-col justify-between">
-            <div className="grid gap-3.5 sm:grid-cols-2">
-              {[current, nextReview].map((review, slotIdx) => {
-                const isPrimary = slotIdx === 0;
-                return (
-                  <article
-                    key={`${review.name}-${active}-${slotIdx}`}
-                    className={`flex min-h-[196px] flex-col justify-between rounded-2xl border border-[#800020]/12 bg-gradient-to-b from-white via-[#FFFDF7] to-[#FAF0C8]/50 p-4 shadow-[0_18px_36px_-24px_rgba(128,0,32,0.35)] transition-all duration-500 sm:min-h-[276px] sm:rounded-[28px] sm:p-7 ${
-                      !isPrimary ? "hidden sm:flex sm:opacity-90" : "flex"
+                <div className="flex items-center gap-3">
+                  <div
+                    className={`grid size-10 shrink-0 place-items-center rounded-full text-sm font-semibold ${
+                      avatarColors[reviewIndex % avatarColors.length]
                     }`}
+                    aria-hidden="true"
                   >
-                    <div>
-                      <div className="mb-2.5 flex items-center justify-between sm:mb-5">
-                        <div className="flex items-center gap-1 text-[#F7C928]">
-                          {Array.from({ length: review.rating }).map((_, i) => (
-                            <Star key={i} size={13} fill="currentColor" strokeWidth={0} />
-                          ))}
-                        </div>
-                        <span className="inline-flex items-center gap-1 text-[10px] font-bold text-[#800020]/70">
-                          <Quote size={12} className="text-[#800020]" />
-                          {review.timeAgo}
-                        </span>
-                      </div>
+                    {review.initials}
+                  </div>
 
-                      <p className="text-[13.5px] font-medium leading-[1.55] text-[#202124] sm:text-[16.5px] sm:leading-[1.65]">
-                        “{review.text}”
-                      </p>
-                    </div>
+                  <div className="min-w-0 flex-1">
+                    <h3 className="truncate text-sm font-semibold text-[#202124]">
+                      {review.name}
+                    </h3>
+                    <p className="truncate text-xs text-[#5F6368]">
+                      {review.location}
+                    </p>
+                  </div>
 
-                    <div className="mt-4 flex items-center gap-2.5 border-t border-[#800020]/10 pt-3 sm:mt-7 sm:pt-5">
-                      <div className="flex size-9 items-center justify-center rounded-xl border border-[#F7C928]/50 bg-gradient-to-br from-[#9E0B2F] to-[#5E0017] text-xs font-black text-[#F7C928] sm:size-11">
-                        {review.initials}
-                      </div>
-                      <div className="min-w-0">
-                        <p className="truncate text-xs font-extrabold text-[#202124] sm:text-sm">
-                          {review.name}
-                        </p>
-                        <p className="text-[10px] text-[#7A6B6E] sm:text-xs">
-                          {review.location}
-                        </p>
-                      </div>
-                      <div className="ml-auto">
-                        <GoogleMark size="sm" />
-                      </div>
-                    </div>
-                  </article>
-                );
-              })}
-            </div>
+                  <span
+                    className="shrink-0 text-xs text-[#70757A]"
+                    title={review.timeAgo}
+                  >
+                    {review.timeAgo}
+                  </span>
+                </div>
 
-            {/* Progress Dots + Pause/Play + Arrows */}
-            <div className="mt-3 flex items-center justify-between gap-2 sm:mt-5">
-              <div className="flex items-center gap-1.5">
-                {reviews.map((r, index) => (
-                  <button
-                    key={r.name}
-                    type="button"
-                    aria-label={`Show review by ${r.name}`}
-                    onClick={() => goTo(index)}
-                    className={`h-1.5 rounded-full transition-all duration-300 ${
-                      active === index ? "w-8 bg-[#800020]" : "w-2.5 bg-[#800020]/20"
-                    }`}
-                  />
-                ))}
-              </div>
+                <div className="mt-4 flex items-center gap-2">
+                  <GoogleStars rating={review.rating} />
+                  <span className="text-xs font-medium text-[#5F6368]">
+                    {review.rating}.0
+                  </span>
+                </div>
 
-              <div className="flex items-center gap-2">
-                <button
-                  type="button"
-                  onClick={() => setPaused((p) => !p)}
-                  aria-label={paused ? "Resume auto-rotation" : "Pause auto-rotation"}
-                  className="inline-flex h-9 items-center gap-1 rounded-xl border border-[#800020]/15 bg-white px-2.5 text-[11px] font-bold text-[#800020] transition hover:bg-[#FAF0C8]/60 sm:h-11 sm:px-3"
-                >
-                  {paused ? <Play size={13} /> : <Pause size={13} />}
-                  <span className="hidden sm:inline">{paused ? "Resume" : "Auto"}</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => goTo(active - 1)}
-                  aria-label="Previous review"
-                  className="flex size-9 items-center justify-center rounded-xl border border-[#800020]/15 bg-white text-[#800020] transition hover:bg-[#800020] hover:text-[#F7C928] sm:size-11"
-                >
-                  <ArrowLeft size={16} />
-                </button>
-                <button
-                  type="button"
-                  onClick={() => goTo(active + 1)}
-                  aria-label="Next review"
-                  className="flex size-9 items-center justify-center rounded-xl border border-[#800020]/15 bg-white text-[#800020] transition hover:bg-[#800020] hover:text-[#F7C928] sm:size-11"
-                >
-                  <ArrowRight size={16} />
-                </button>
-              </div>
-            </div>
+                <blockquote className="mt-3 flex-1 text-[14px] leading-[1.65] text-[#3C4043]">
+                  “{review.text}”
+                </blockquote>
+
+                <div className="mt-4 border-t border-[#F1F3F4] pt-3">
+                  <span className="text-[11px] font-medium tracking-wide text-[#80868B]">
+                    CUSTOMER EXPERIENCE
+                  </span>
+                </div>
+              </article>
+            ))}
           </div>
         </div>
 
-        {/* Bottom Strip */}
-        <div className="mt-4 flex flex-wrap items-center justify-between gap-1 border-t border-[#800020]/12 pt-3 sm:mt-9 sm:pt-5">
-          <p className="text-[11px] text-[#7A6B6E]">
-            Shopping local. Supporting local. Growing together.
-          </p>
-          <span className="text-[10px] font-extrabold tracking-wider text-[#800020]">
-            MADE FOR REWA, WITH CARE.
-          </span>
+        <div className="mt-5 flex flex-wrap items-center justify-between gap-4">
+          <div
+            className="flex items-center gap-1.5"
+            role="group"
+            aria-label="Choose a review"
+          >
+            {reviews.map((review, index) => (
+              <button
+                key={review.name}
+                type="button"
+                onClick={() => show(index)}
+                aria-label={`Show sample review ${index + 1} by ${review.name}`}
+                aria-current={active === index ? "true" : undefined}
+                className={`h-2 rounded-full transition-all duration-300 focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-[#4285F4] ${
+                  active === index
+                    ? "w-6 bg-[#4285F4]"
+                    : "w-2 bg-[#DADCE0] hover:bg-[#9AA0A6]"
+                }`}
+              />
+            ))}
+          </div>
+
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              className={controlClass}
+              onClick={() => setPaused((value) => !value)}
+              aria-label={paused ? "Resume autoplay" : "Pause autoplay"}
+              title={paused ? "Resume autoplay" : "Pause autoplay"}
+            >
+              {paused ? <Play size={16} /> : <Pause size={16} />}
+            </button>
+
+            <button
+              type="button"
+              className={controlClass}
+              onClick={previous}
+              aria-label="Previous reviews"
+            >
+              <ArrowLeft size={18} />
+            </button>
+
+            <button
+              type="button"
+              className={controlClass}
+              onClick={next}
+              aria-label="Next reviews"
+            >
+              <ArrowRight size={18} />
+            </button>
+          </div>
         </div>
+
+        <div className="mt-7 flex flex-col items-center justify-center gap-3 border-t border-[#E5E1D8] pt-6 text-center sm:flex-row sm:justify-between sm:text-left">
+          <div>
+            <p className="text-sm font-semibold text-[#202124]">
+              Visited Rashid Mega Mart?
+            </p>
+            <p className="mt-1 text-xs text-[#5F6368]">
+              Share your experience with the community.
+            </p>
+          </div>
+
+          <a
+            href={REVIEW_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex min-h-11 items-center justify-center gap-2 rounded-full border border-[#DADCE0] bg-white px-5 text-sm font-semibold text-[#1A73E8] transition hover:bg-[#F8F9FA] focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-[#4285F4] active:scale-[0.98]"
+          >
+            Write a Google review
+            <ArrowUpRight size={17} />
+          </a>
+        </div>
+
+        <p className="mt-5 text-center text-[11px] font-medium tracking-[0.12em] text-[#80868B]">
+          RASHID MEGA MART · GHOGHAR, REWA
+        </p>
       </div>
     </section>
   );

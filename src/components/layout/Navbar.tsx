@@ -1,262 +1,398 @@
 "use client";
 
+import { useEffect, useMemo, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useRef, useState } from "react";
-import { gsap } from "gsap";
 import {
-  ShoppingCart,
-  ShieldCheck,
-  House,
+  ArrowUpRight,
+  Gift,
+  Home,
+  LayoutGrid,
   Package,
   Phone,
-  Menu,
+  Search,
+  ShoppingBag,
   X,
-  Tag,
-  ArrowUpRight,
 } from "lucide-react";
+import { groceryKits } from "@/data/kits";
 import { useCart } from "@/context/CartContext";
 
-const navigation = [
-  { label: "Home", href: "/", icon: House },
-  { label: "Kits", href: "/kits", icon: Package },
-  { label: "Cart", href: "/cart", icon: ShoppingCart },
-  { label: "Offer", href: "/offer", icon: Tag },
-  { label: "More", href: "/more", icon: Menu },
+interface CartItemLike {
+  quantity?: number;
+}
+
+interface CartLike {
+  items?: CartItemLike[];
+  totalItems?: number;
+}
+
+const desktopLinks = [
+  { href: "/", label: "Home" },
+  { href: "/kits", label: "Kits" },
+  { href: "/offer", label: "Offer" },
+  { href: "/more", label: "More" },
+  { href: "/contact", label: "Contact" },
 ];
+
+const leftDock = [
+  { href: "/", label: "Home", icon: Home },
+  { href: "/kits", label: "Kits", icon: Package },
+];
+
+const rightDock = [
+  { href: "/offer", label: "Offer", icon: Gift },
+  { href: "/more", label: "More", icon: LayoutGrid },
+];
+
+const sortedKits = [...groceryKits].sort((a, b) => a.price - b.price);
 
 export default function Navbar() {
   const pathname = usePathname();
-  const headerRef = useRef<HTMLElement>(null);
-  const lastScrollY = useRef(0);
-  const hiddenRef = useRef(false);
-  const scrollFrame = useRef<number | null>(null);
+  const cart = useCart() as unknown as CartLike;
+  const cartCount =
+    typeof cart?.totalItems === "number"
+      ? cart.totalItems
+      : (cart?.items?.reduce((sum, item) => sum + (item.quantity ?? 1), 0) ?? 0);
 
-  const [menuOpen, setMenuOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
-  const { itemCount } = useCart();
+  const [searchOpen, setSearchOpen] = useState(false);
+  const [query, setQuery] = useState("");
+
+  const inputRef = useRef<HTMLInputElement>(null);
+  const barRef = useRef<HTMLDivElement>(null);
+  const listRef = useRef<HTMLUListElement>(null);
 
   useEffect(() => {
-    setMenuOpen(false);
-  }, [pathname]);
-
-  useEffect(() => {
-    const header = headerRef.current;
-    if (!header) return;
-
-    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    lastScrollY.current = window.scrollY;
-
-    gsap.set(header, { yPercent: 0, autoAlpha: 1, force3D: true });
-
-    const showHeader = () => {
-      if (!hiddenRef.current) return;
-      hiddenRef.current = false;
-      if (reducedMotion) {
-        gsap.set(header, { yPercent: 0, autoAlpha: 1 });
-        return;
-      }
-      gsap.to(header, {
-        yPercent: 0,
-        autoAlpha: 1,
-        duration: 0.38,
-        ease: "power3.out",
-        overwrite: true,
-      });
-    };
-
-    const hideHeader = () => {
-      if (hiddenRef.current || menuOpen) return;
-      hiddenRef.current = true;
-      if (reducedMotion) {
-        gsap.set(header, { yPercent: -100, autoAlpha: 0 });
-        return;
-      }
-      gsap.to(header, {
-        yPercent: -102,
-        autoAlpha: 0,
-        duration: 0.3,
-        ease: "power2.inOut",
-        overwrite: true,
-      });
-    };
-
-    const onScroll = () => {
-      if (scrollFrame.current !== null) return;
-      scrollFrame.current = window.requestAnimationFrame(() => {
-        const y = Math.max(0, window.scrollY);
-        const delta = y - lastScrollY.current;
-        setScrolled(y > 16);
-
-        if (y <= 48) {
-          showHeader();
-        } else if (delta > 10) {
-          hideHeader();
-        } else if (delta < -10) {
-          showHeader();
-        }
-
-        lastScrollY.current = y;
-        scrollFrame.current = null;
-      });
-    };
-
+    const onScroll = () => setScrolled(window.scrollY > 12);
+    onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
-    return () => {
-      window.removeEventListener("scroll", onScroll);
-      if (scrollFrame.current !== null) window.cancelAnimationFrame(scrollFrame.current);
-      gsap.killTweensOf(header);
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        setSearchOpen(true);
+        window.setTimeout(() => inputRef.current?.focus(), 20);
+      } else if (e.key === "Escape") {
+        setSearchOpen(false);
+      }
     };
-  }, [menuOpen]);
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, []);
+
+  useEffect(() => {
+    if (!searchOpen) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.body.style.overflow = prevOverflow;
+    };
+  }, [searchOpen]);
+
+  const filteredKits = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    if (!q) return sortedKits;
+    return sortedKits.filter((kit) => {
+      const inName = kit.name.toLowerCase().includes(q);
+      const inPrice = String(kit.price).includes(q);
+      const inItems = kit.items.some((item) =>
+        item.name.toLowerCase().includes(q)
+      );
+      return inName || inPrice || inItems;
+    });
+  }, [query]);
+
+  const openSearch = () => {
+    setSearchOpen(true);
+    window.setTimeout(() => inputRef.current?.focus(), 20);
+  };
+
+  const closeSearch = () => {
+    setSearchOpen(false);
+  };
+
+  const isActive = (href: string) =>
+    href === "/" ? pathname === "/" : pathname?.startsWith(href);
 
   return (
     <>
-      <header
-        ref={headerRef}
-        className={`fixed inset-x-0 top-0 z-50 transition-colors duration-300 ${
-          scrolled
-            ? "border-b border-[#202124]/12 bg-[#FAF7EF]/92 shadow-[0_6px_24px_-12px_rgba(32,33,36,0.18)]"
-            : "border-b border-[#E9E2D5]/70 bg-[#FAF7EF]/85"
-        } backdrop-blur-xl`}
-        style={{ willChange: "transform, opacity", backfaceVisibility: "hidden" }}
-      >
-        <div className="mx-auto max-w-7xl px-4">
-          <div className="flex h-14 items-center justify-between gap-3">
-            <Link href="/" className="group flex shrink-0 items-center gap-2.5">
-              <span className="flex h-10 w-10 items-center justify-center rounded-xl border border-[#E9E2D5] bg-white transition-transform duration-300 group-hover:-translate-y-0.5">
-                <Image
-                  src="/images/logo.png"
-                  alt="Rashid Mega Mart"
-                  width={36}
-                  height={36}
-                  priority
-                  className="h-8 w-8 object-contain"
-                />
-              </span>
-              <span className="leading-tight">
-                <span className="block text-sm font-extrabold tracking-tight text-[#202124] sm:text-base">
-                  Rashid Mega Mart
-                </span>
-                <span className="block text-[10px] font-medium tracking-wide text-[#5f6368]">
-                  Ghoghar · Dry staples &amp; kits
-                </span>
-              </span>
-            </Link>
+      {searchOpen && (
+        <div
+          onClick={closeSearch}
+          aria-hidden="true"
+          className="fixed inset-0 z-40 bg-[#202124]/30 backdrop-blur-[2px]"
+        />
+      )}
 
-            <nav aria-label="Primary" className="hidden items-center gap-1 md:flex">
-              {[
-                { label: "Kits", href: "/kits" },
-                { label: "Offer", href: "/offer" },
-                { label: "Cart", href: "/cart" },
-              ].map((item) => {
-                const active = pathname === item.href;
+      <header className="fixed inset-x-0 top-0 z-50 px-3 pt-2.5 sm:px-6 sm:pt-3">
+        <div
+          ref={barRef}
+          className={`relative mx-auto flex h-13 max-w-6xl items-center justify-between gap-2 rounded-full border px-3 transition-all duration-300 sm:h-14 sm:px-5 ${
+            scrolled
+              ? "border-[#202124]/15 bg-[#FAF7EF]/96 shadow-[0_14px_38px_-14px_rgba(32,24,14,0.22)] backdrop-blur-xl"
+              : "border-[#800020]/15 bg-[#FAF7EF]/94 shadow-[0_6px_24px_-12px_rgba(32,24,14,0.12)] backdrop-blur-md"
+          }`}
+        >
+          <Link
+            href="/"
+            onClick={closeSearch}
+            className="flex shrink-0 items-center rounded-full px-1 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#800020]"
+          >
+            <Image
+              src="/images/logo.png"
+              alt="Rashid Mega Mart"
+              width={144}
+              height={44}
+              priority
+              className="h-8 w-auto object-contain sm:h-9"
+            />
+          </Link>
+
+          <div className="relative min-w-0 max-w-sm flex-1">
+            <div
+              onClick={openSearch}
+              className={`flex h-9 w-full cursor-text items-center gap-2 rounded-full border px-3 transition-colors ${
+                searchOpen
+                  ? "border-[#800020]/50 bg-white shadow-[0_0_0_3px_rgba(128,0,32,0.08)]"
+                  : "border-[#202124]/12 bg-white/85 hover:border-[#800020]/30 hover:bg-white"
+              }`}
+            >
+              <Search
+                size={14}
+                className={searchOpen ? "text-[#800020]" : "text-[#6E6860]"}
+              />
+              <input
+                ref={inputRef}
+                type="search"
+                value={query}
+                onFocus={() => setSearchOpen(true)}
+                onChange={(e) => {
+                  setQuery(e.target.value);
+                  if (!searchOpen) setSearchOpen(true);
+                  if (listRef.current) listRef.current.scrollTop = 0;
+                }}
+                placeholder="Search kits..."
+                aria-label="Search grocery kits"
+                className="w-full min-w-0 bg-transparent text-xs font-medium text-[#202124] placeholder:text-[#8A847C] focus:outline-none"
+              />
+              {query ? (
+                <button
+                  type="button"
+                  aria-label="Clear search"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    setQuery("");
+                    inputRef.current?.focus();
+                  }}
+                  className="flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-[#202124]/10 text-[#202124] hover:bg-[#800020] hover:text-white"
+                >
+                  <X size={10} />
+                </button>
+              ) : (
+                <span className="hidden font-mono text-[9px] font-semibold text-[#8A847C] sm:inline">
+                  ⌘K
+                </span>
+              )}
+            </div>
+
+            {searchOpen && (
+              <div
+                onClick={(e) => e.stopPropagation()}
+                className="fixed inset-x-3 top-[68px] z-50 mx-auto flex max-h-[calc(100dvh-148px)] max-w-xl flex-col overflow-hidden rounded-3xl border border-[#202124]/14 bg-[#FFFEFB] shadow-[0_24px_64px_-14px_rgba(32,24,14,0.36)] sm:absolute sm:inset-x-auto sm:left-0 sm:right-0 sm:top-[calc(100%+10px)] sm:max-h-[420px] sm:max-w-none"
+              >
+                <div className="flex shrink-0 items-center justify-between border-b border-[#202124]/8 bg-[#FAF7EF]/70 px-3.5 py-2.5 text-[10px] font-extrabold uppercase tracking-[0.18em] text-[#7A746C]">
+                  <span>
+                    {query ? "Matching kits" : "All grocery kits"} ·{" "}
+                    <span className="font-mono text-[#800020]">
+                      {filteredKits.length}
+                    </span>
+                  </span>
+                  <button
+                    type="button"
+                    onClick={closeSearch}
+                    className="inline-flex items-center gap-1 rounded-full bg-white px-2.5 py-1 text-[10px] font-bold text-[#202124] ring-1 ring-[#202124]/12 hover:bg-[#800020] hover:text-white"
+                  >
+                    <X size={11} />
+                    Close
+                  </button>
+                </div>
+
+                {filteredKits.length === 0 ? (
+                  <div className="px-4 py-8 text-center">
+                    <p className="text-xs font-semibold text-[#202124]">
+                      No kits found for &ldquo;{query}&rdquo;
+                    </p>
+                    <button
+                      type="button"
+                      onClick={() => setQuery("")}
+                      className="mt-2.5 rounded-full bg-[#FAF7EF] px-3.5 py-1.5 text-[11px] font-bold text-[#800020] ring-1 ring-[#800020]/20 hover:bg-[#800020] hover:text-white"
+                    >
+                      Show all {sortedKits.length} kits
+                    </button>
+                  </div>
+                ) : (
+                  <ul
+                    ref={listRef}
+                    style={{ WebkitOverflowScrolling: "touch" }}
+                    className="flex-1 touch-pan-y space-y-1.5 overflow-y-auto overscroll-contain p-2.5 scroll-smooth"
+                  >
+                    {filteredKits.map((kit) => {
+                      const hasOffer =
+                        typeof kit.mrp === "number" && kit.mrp > kit.price;
+                      return (
+                        <li key={kit.id}>
+                          <Link
+                            href={`/kits/${kit.slug}`}
+                            onClick={() => {
+                              closeSearch();
+                              setQuery("");
+                            }}
+                            className="group/item flex items-center justify-between gap-3 rounded-2xl border border-[#202124]/6 bg-[#FAF7EF]/55 px-3.5 py-2.5 transition-colors hover:border-[#800020]/20 hover:bg-[#FAF7EF]"
+                          >
+                            <div className="min-w-0 flex-1">
+                              <p className="truncate text-xs font-extrabold text-[#202124] group-hover/item:text-[#800020] sm:text-sm">
+                                {kit.name}
+                              </p>
+                              <p className="mt-0.5 truncate text-[11px] text-[#7A746C]">
+                                {kit.items.length} items ·{" "}
+                                {kit.items
+                                  .slice(0, 3)
+                                  .map((i) => i.name)
+                                  .join(", ")}
+                              </p>
+                            </div>
+                            <div className="flex shrink-0 items-center gap-2 tabular-nums">
+                              <div className="text-right">
+                                {hasOffer && (
+                                  <p className="text-[10px] text-[#8A847C] line-through">
+                                    ₹{(kit.mrp as number).toLocaleString("en-IN")}
+                                  </p>
+                                )}
+                                <p className="text-xs font-black text-[#800020] sm:text-sm">
+                                  ₹{kit.price.toLocaleString("en-IN")}
+                                </p>
+                              </div>
+                              <ArrowUpRight
+                                size={14}
+                                className="text-[#8A847C] transition-transform group-hover/item:-translate-y-0.5 group-hover/item:translate-x-0.5 group-hover/item:text-[#800020]"
+                              />
+                            </div>
+                          </Link>
+                        </li>
+                      );
+                    })}
+                  </ul>
+                )}
+              </div>
+            )}
+          </div>
+
+          <div className="flex shrink-0 items-center gap-1.5">
+            <nav aria-label="Primary" className="hidden items-center gap-0.5 md:flex">
+              {desktopLinks.map((link) => {
+                const active = isActive(link.href);
                 return (
                   <Link
-                    key={item.href}
-                    href={item.href}
-                    className={`rounded-full px-3.5 py-1.5 text-xs font-semibold transition-colors ${
+                    key={link.href}
+                    href={link.href}
+                    onClick={closeSearch}
+                    className={`rounded-full px-3 py-1.5 text-xs font-bold transition-colors ${
                       active
-                        ? "bg-[#202124] text-[#FAF7EF]"
-                        : "text-[#202124]/80 hover:bg-white hover:text-[#202124]"
+                        ? "bg-[#800020] text-[#FAF7EF]"
+                        : "text-[#202124]/80 hover:bg-[#202124]/5 hover:text-[#800020]"
                     }`}
                   >
-                    {item.label}
-                    {item.href === "/cart" && itemCount > 0 ? ` (${itemCount})` : ""}
+                    {link.label}
                   </Link>
                 );
               })}
             </nav>
 
-            <div className="flex shrink-0 items-center gap-2">
-              <Link
-                href="/contact"
-                className="inline-flex h-9 items-center gap-1.5 rounded-full border border-[#202124]/15 bg-white px-3.5 text-xs font-bold text-[#202124] transition-all hover:border-[#800020] hover:text-[#800020]"
-              >
-                <Phone size={14} strokeWidth={2.2} />
-                <span>Contact</span>
-              </Link>
+            <Link
+              href="/contact"
+              onClick={closeSearch}
+              className={`inline-flex h-9 items-center gap-1 rounded-full px-2.5 text-[11px] font-bold transition md:hidden ${
+                isActive("/contact")
+                  ? "bg-[#800020] text-white"
+                  : "bg-white/90 text-[#800020] ring-1 ring-[#800020]/20 hover:bg-[#800020] hover:text-white"
+              }`}
+            >
+              <Phone size={12} />
+              <span>Contact</span>
+            </Link>
 
-              <button
-                type="button"
-                aria-label={menuOpen ? "Close menu" : "Open menu"}
-                aria-expanded={menuOpen}
-                onClick={() => setMenuOpen((prev) => !prev)}
-                className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-transparent text-[#202124] transition-colors hover:border-[#E9E2D5] hover:bg-white"
-              >
-                {menuOpen ? <X size={20} /> : <Menu size={20} />}
-              </button>
-            </div>
+            <Link
+              href="/cart"
+              onClick={closeSearch}
+              aria-label={`Cart (${cartCount})`}
+              className="inline-flex h-9 items-center gap-1.5 rounded-full bg-[#168447] px-3 text-xs font-extrabold text-white transition hover:bg-[#106B38] active:scale-95"
+            >
+              <ShoppingBag size={14} strokeWidth={2.2} />
+              <span className="font-mono text-[11px] leading-none">{cartCount}</span>
+            </Link>
           </div>
-
-          {menuOpen && (
-            <div className="border-t border-[#E9E2D5] py-3">
-              <div className="grid gap-1 sm:grid-cols-2">
-                {[
-                  { label: "Contact us", href: "/contact" },
-                  { label: "Delivery policy", href: "/delivery-policy" },
-                  { label: "Terms & conditions", href: "/terms-and-conditions" },
-                  { label: "Privacy policy", href: "/privacy-policy" },
-                ].map((link) => (
-                  <Link
-                    key={link.href}
-                    href={link.href}
-                    className="flex items-center justify-between rounded-xl px-3.5 py-2.5 text-sm font-medium text-[#202124] transition-colors hover:bg-white"
-                  >
-                    <span>{link.label}</span>
-                    <ArrowUpRight size={15} className="text-[#5f6368]" />
-                  </Link>
-                ))}
-              </div>
-
-              <Link
-                href="/admin/login"
-                className="mt-2 flex items-center justify-between rounded-xl border border-[#E9D9B8] bg-[#FFF8E8] px-3.5 py-2.5 text-sm font-bold text-[#800020] transition-colors hover:bg-[#F7EACB]"
-              >
-                <span className="flex items-center gap-2">
-                  <ShieldCheck size={17} />
-                  Admin Login
-                </span>
-                <ArrowUpRight size={15} />
-              </Link>
-            </div>
-          )}
         </div>
       </header>
 
-      <div className="h-14" />
-
       <nav
-        aria-label="Main navigation"
-        className="fixed inset-x-0 bottom-0 z-50 border-t border-[#E9E2D5] bg-[#FAF7EF]/95 px-2 pb-[env(safe-area-inset-bottom)] pt-1.5 backdrop-blur-xl md:hidden"
+        aria-label="Mobile navigation"
+        className="fixed bottom-3 left-1/2 z-50 flex w-[min(95vw,430px)] -translate-x-1/2 items-end justify-between rounded-[26px] border border-[#202124]/14 bg-[#FAF7EF]/96 px-2 py-1.5 shadow-[0_16px_42px_-12px_rgba(32,24,14,0.3)] backdrop-blur-xl md:hidden"
       >
-        <div className="mx-auto grid max-w-lg grid-cols-5 gap-1">
-          {navigation.map(({ label, href, icon: Icon }) => {
-            const active = href === "/" ? pathname === "/" : pathname.startsWith(href);
-            return (
-              <Link
-                key={label}
-                href={href}
-                aria-label={label === "Cart" ? `Cart, ${itemCount} items` : label}
-                className={`relative flex min-h-[44px] flex-col items-center justify-center gap-0.5 rounded-xl py-1 transition-colors ${
-                  active ? "text-[#168447]" : "text-[#5f6368] hover:text-[#202124]"
-                }`}
-              >
-                <span className="relative">
-                  <Icon size={20} strokeWidth={active ? 2.5 : 1.9} />
-                  {label === "Cart" && itemCount > 0 && (
-                    <span className="absolute -right-2.5 -top-1.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-[#800020] px-1 text-[9px] font-bold tabular-nums text-white">
-                      {itemCount}
-                    </span>
-                  )}
-                </span>
-                <span className={`text-[10px] ${active ? "font-bold" : "font-medium"}`}>
-                  {label}
-                </span>
-              </Link>
-            );
-          })}
-        </div>
+        {leftDock.map((link) => {
+          const Icon = link.icon;
+          const active = isActive(link.href);
+          return (
+            <Link
+              key={link.href}
+              href={link.href}
+              onClick={closeSearch}
+              className={`flex h-11 flex-1 flex-col items-center justify-center rounded-2xl text-[10px] font-bold transition ${
+                active
+                  ? "bg-[#800020]/10 text-[#800020]"
+                  : "text-[#202124]/75 hover:text-[#800020]"
+              }`}
+            >
+              <Icon size={16} strokeWidth={active ? 2.4 : 1.9} />
+              <span className="mt-0.5">{link.label}</span>
+            </Link>
+          );
+        })}
+
+        <Link
+          href="/cart"
+          onClick={closeSearch}
+          aria-label={`Cart (${cartCount})`}
+          className="relative -mt-4 flex h-13 w-13 shrink-0 flex-col items-center justify-center rounded-full border-[3px] border-[#FAF7EF] bg-[#168447] text-white shadow-[0_10px_22px_rgba(22,132,71,0.36)] transition active:scale-95"
+        >
+          <ShoppingBag size={17} strokeWidth={2.2} />
+          <span className="mt-0.5 font-mono text-[9px] font-black leading-none">
+            {cartCount}
+          </span>
+        </Link>
+
+        {rightDock.map((link) => {
+          const Icon = link.icon;
+          const active = isActive(link.href);
+          return (
+            <Link
+              key={link.href}
+              href={link.href}
+              onClick={closeSearch}
+              className={`flex h-11 flex-1 flex-col items-center justify-center rounded-2xl text-[10px] font-bold transition ${
+                active
+                  ? "bg-[#800020]/10 text-[#800020]"
+                  : "text-[#202124]/75 hover:text-[#800020]"
+              }`}
+            >
+              <Icon size={16} strokeWidth={active ? 2.4 : 1.9} />
+              <span className="mt-0.5">{link.label}</span>
+            </Link>
+          );
+        })}
       </nav>
     </>
   );

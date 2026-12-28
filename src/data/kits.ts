@@ -8,11 +8,81 @@ export type GroceryKit = {
   slug: string;
   name: string;
   price: number;
+  mrp?: number;
+  savings?: number;
   description: string;
   items: KitItem[];
 };
 
 export const groceryKits: GroceryKit[] = [
+  {
+    id: "kit-549",
+    slug: "kit-549",
+    name: "Rashid Mega Mart 549 Kit",
+    price: 549,
+    mrp: 569,
+    savings: 20,
+    description: "Save ₹20 (MRP ₹569) — Everyday kitchen & grocery essentials.",
+    items: [
+      { name: "Kinki / Broken Rice", quantity: "3 KG" },
+      { name: "Cooking Oil", quantity: "500 GM" },
+      { name: "Salt", quantity: "1 PACK" },
+      { name: "Red Chilli Powder", quantity: "2 PACKS" },
+      { name: "Coriander Powder", quantity: "2 PACKS" },
+      { name: "Turmeric Powder", quantity: "1 PACK" },
+      { name: "Close-Up Toothpaste", quantity: "SMALL" },
+      { name: "Dal", quantity: "1 KG" },
+      { name: "Poha", quantity: "500 GM" },
+      { name: "Peanuts", quantity: "100 GM" },
+      { name: "Agarbatti", quantity: "1 PACK" },
+      { name: "Maggi", quantity: "1 PACK" },
+      { name: "Sugar", quantity: "1 KG" },
+      { name: "Tea Leaves", quantity: "100 GM" }
+    ]
+  },
+  {
+    id: "kit-559",
+    slug: "kit-559",
+    name: "Rashid Mega Mart 559 Kit",
+    price: 559,
+    mrp: 635,
+    savings: 76,
+    description: "Save ₹76 (MRP ₹635) — Atta, mustard oil & snack staples.",
+    items: [
+      { name: "Mustard Oil", quantity: "1 L" },
+      { name: "Atta", quantity: "1 PACK" },
+      { name: "Poha", quantity: "500 GM" },
+      { name: "Namkeen", quantity: "200 GM" },
+      { name: "Biscuits", quantity: "1 PACK" },
+      { name: "Papad", quantity: "250 GM" },
+      { name: "Besan", quantity: "500 GM" }
+    ]
+  },
+  {
+    id: "kit-8099",
+    slug: "kit-8099",
+    name: "Rashid Mega Mart 8099 Mega Family Kit",
+    price: 8099,
+    mrp: 9318,
+    savings: 1219,
+    description: "Save ₹1,219 (MRP ₹9,318) — Full monthly family & household kit.",
+    items: [
+      { name: "Rice", quantity: "26 KG" },
+      { name: "Dal", quantity: "15 KG" },
+      { name: "Refined Oil", quantity: "3 L" },
+      { name: "Coriander Powder", quantity: "500 GM" },
+      { name: "Turmeric Powder", quantity: "500 GM" },
+      { name: "Red Chilli Powder", quantity: "500 GM" },
+      { name: "Sugar", quantity: "8 KG" },
+      { name: "Tea Leaves", quantity: "500 GM" },
+      { name: "Rusk Toast", quantity: "LARGE" },
+      { name: "Atta", quantity: "8 KG" },
+      { name: "Kissan Jam", quantity: "1" },
+      { name: "Maggi Family Pack & Masala", quantity: "1 SET" },
+      { name: "Desi Ghee", quantity: "500 GM" },
+      { name: "Shampoo, Pasta, Surf, Rin, Namkeen, Poha, Peanuts, Colgate", quantity: "SET" }
+    ]
+  },
   {
     id: "budget-kit",
     slug: "budget-kit",

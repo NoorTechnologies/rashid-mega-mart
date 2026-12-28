@@ -1,128 +1,156 @@
 ﻿"use client";
 
-import { useState } from "react";
-import { ArrowUpRight, Plus, X } from "lucide-react";
+import { useState, type CSSProperties } from "react";
+import { ArrowUpRight, Plus } from "lucide-react";
 
 const faqs = [
-  {
-    number: "01",
-    question: "How can I place an order?",
-    answer: "Pick a kit and checkout directly, or order via WhatsApp.",
-  },
-  {
-    number: "02",
-    question: "Is home delivery free?",
-    answer: "Yes — free up to 5 KM, subject to slot confirmation.",
-  },
-  {
-    number: "03",
-    question: "Which payment methods do you accept?",
-    answer: "Cash on Delivery and UPI at your doorstep.",
-  },
-  {
-    number: "04",
-    question: "What comes inside a grocery kit?",
-    answer: "Everyday staples. Full weight breakdown is on each kit page.",
-  },
-  {
-    number: "05",
-    question: "Which locations do you deliver to?",
-    answer: "Across Rewa. Share your pin on WhatsApp to confirm.",
-  },
-  {
-    number: "06",
-    question: "Is my order confirmed immediately?",
-    answer: "Our team verifies every order before dispatch.",
-  },
+  ["How can I place an order?", "Pick a kit and checkout directly, or order via WhatsApp."],
+  ["Is home delivery free?", "Yes, free up to 5 KM, subject to slot confirmation."],
+  ["Which payment methods do you accept?", "Cash on Delivery and UPI at your doorstep."],
+  ["What comes inside a grocery kit?", "Everyday staples. Full weight breakdown is on each kit page."],
+  ["Which locations do you deliver to?", "Across Rewa. Share your pin on WhatsApp to confirm."],
+  ["Is my order confirmed immediately?", "Our team verifies every order before dispatch."],
 ];
 
+// Burgundy, yellow, green, cream. The order repeats down the stack.
+const themes = [
+  { card: "#800020", text: "#FAF7EF", accent: "#F7C928", on: "#202124" },
+  { card: "#F7C928", text: "#202124", accent: "#800020", on: "#FAF7EF" },
+  { card: "#168447", text: "#FFFFFF", accent: "#FAF7EF", on: "#106B38" },
+  { card: "#FFFDF6", text: "#800020", accent: "#168447", on: "#FFFFFF" },
+];
+
+const motion = `
+.faq-stack { --spring: cubic-bezier(.34,1.45,.5,1); }
+.faq-item { margin-top: -18px; transition: margin .6s var(--spring), transform .6s var(--spring); }
+.faq-item:first-child { margin-top: 0; }
+.faq-item.is-open { margin-top: 10px; margin-bottom: 28px; transform: scale(1.025); }
+.faq-item.is-open:first-child { margin-top: 0; }
+.faq-card:active { transform: scale(.975); }
+.faq-card { transition: transform .25s ease-out; }
+.faq-fold { display: grid; grid-template-rows: 0fr; visibility: hidden;
+  transition: grid-template-rows .55s cubic-bezier(.22,1,.36,1), visibility .55s; }
+.is-open .faq-fold { grid-template-rows: 1fr; visibility: visible; }
+.faq-word { display: inline-block; opacity: 0; transform: translateY(14px) rotate(4deg);
+  transition: opacity .25s, transform .25s; }
+.is-open .faq-word { opacity: 1; transform: none; transition: opacity .4s var(--d), transform .6s var(--spring) var(--d); }
+.faq-mark { transform: translateY(30px) rotate(-40deg) scale(.4); opacity: 0; transition: transform .7s var(--spring), opacity .4s; }
+.is-open .faq-mark { transform: rotate(12deg); opacity: .14; }
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .faq-enter { animation: faqIn linear both; animation-timeline: view(); animation-range: entry 0% entry 100%; }
+  }
+}
+@keyframes faqIn { from { transform: perspective(800px) translateY(40px) rotateX(-28deg) scale(.9); } }
+@media (prefers-reduced-motion: reduce) {
+  .faq-item, .faq-card, .faq-fold, .faq-word, .faq-mark { transition: none !important; }
+}
+`;
+
 export default function FAQSection() {
-  const [flipped, setFlipped] = useState<number | null>(null);
+  const [open, setOpen] = useState<number | null>(0);
 
   return (
-    <section className="border-t border-[#800020]/10 bg-[#FAF7EF] px-4 py-7 sm:px-6 sm:py-12">
-      <div className="mx-auto max-w-4xl">
-        {/* Header */}
-        <div className="mb-4 flex items-end justify-between gap-3 border-b border-[#800020]/15 pb-3">
-          <h2 className="text-xl font-bold tracking-[-0.03em] text-[#202124] sm:text-3xl">
-            Common questions
-          </h2>
-          <span className="shrink-0 whitespace-nowrap text-[11px] font-medium text-[#6E6A63]">
-            Tap to flip
+    <section
+      aria-labelledby="faq-heading"
+      className="overflow-hidden bg-[#FAF7EF] px-4 py-8 text-[#202124] sm:py-12"
+    >
+      <style>{motion}</style>
+      <div className="mx-auto max-w-xl">
+        <h2
+          id="faq-heading"
+          className="text-[clamp(2.75rem,14vw,4.5rem)] font-black leading-[0.9] tracking-[-0.055em]"
+        >
+          <span className="text-[#800020]">Ask.</span>{" "}
+          <span className="text-[#168447]">Tap.</span>
+          <span className="block">
+            Done<span className="text-[#F7C928]">.</span>
           </span>
-        </div>
+        </h2>
 
-        {/* 3D Flip Rows */}
-        <div className="space-y-2.5">
-          {faqs.map((faq, index) => {
-            const isFlipped = flipped === index;
+        <ul className="faq-stack mt-6">
+          {faqs.map(([question, answer], index) => {
+            const isOpen = open === index;
+            const theme = themes[index % themes.length];
 
             return (
-              <div
-                key={faq.number}
-                className="relative h-[98px] [perspective:1200px] sm:h-[96px]"
+              <li
+                key={question}
+                className={`faq-item relative ${isOpen ? "is-open" : ""}`}
+                style={{ zIndex: index + 1 }}
               >
-                <button
-                  type="button"
-                  aria-label={`${isFlipped ? "Show question" : "Show answer"}: ${faq.question}`}
-                  aria-pressed={isFlipped}
-                  onClick={() => setFlipped(isFlipped ? null : index)}
-                  className="group block h-full w-full rounded-xl text-left outline-none focus-visible:ring-2 focus-visible:ring-[#800020]"
-                >
+                <div className="faq-enter">
                   <div
-                    className={`relative h-full w-full rounded-xl [transform-style:preserve-3d] transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${
-                      isFlipped ? "[transform:rotateX(180deg)]" : ""
-                    }`}
+                    className="faq-card relative overflow-hidden rounded-[26px] border border-[#800020]/10 shadow-[0_-8px_20px_-10px_rgba(32,33,36,0.35)]"
+                    style={{ background: theme.card, color: theme.text }}
                   >
-                    {/* Front */}
-                    <div className="absolute inset-0 flex items-center justify-between gap-3 rounded-xl border border-[#800020]/12 bg-[#FFFDF9] px-3.5 py-3 shadow-[0_8px_20px_-18px_rgba(128,0,32,0.45)] transition-colors group-hover:border-[#800020]/30 [backface-visibility:hidden] sm:px-5">
-                      <div className="flex min-w-0 items-center gap-3 sm:gap-5">
-                        <span className="shrink-0 font-mono text-xs font-semibold text-[#800020]">
-                          {faq.number}
+                    <span
+                      aria-hidden="true"
+                      className="faq-mark pointer-events-none absolute -bottom-10 -right-2 text-[11rem] font-black leading-none"
+                    >
+                      ?
+                    </span>
+                    <h3>
+                      <button
+                        type="button"
+                        id={`faq-button-${index}`}
+                        aria-expanded={isOpen}
+                        aria-controls={`faq-panel-${index}`}
+                        onClick={() => setOpen(isOpen ? null : index)}
+                        className="flex min-h-[86px] w-full items-center gap-3 px-5 pb-[18px] text-left outline-none focus-visible:underline"
+                      >
+                        <span className="flex-1 pt-[18px] text-base font-extrabold leading-snug tracking-[-0.01em]">
+                          {question}
                         </span>
-                        <h3 className="line-clamp-2 text-[14.5px] font-semibold leading-snug tracking-[-0.015em] text-[#202124] sm:text-[17px]">
-                          {faq.question}
-                        </h3>
-                      </div>
-                      <span className="flex size-7 shrink-0 items-center justify-center rounded-lg border border-[#800020]/15 bg-[#FAF7EF] text-[#800020] transition-colors group-hover:bg-[#800020] group-hover:text-[#F7C928]">
-                        <Plus size={14} />
-                      </span>
-                    </div>
+                        <span
+                          aria-hidden="true"
+                          className={`mt-[18px] grid h-10 w-10 shrink-0 place-items-center rounded-full transition-transform duration-500 ${
+                            isOpen ? "rotate-[135deg]" : ""
+                          }`}
+                          style={{ background: theme.accent, color: theme.on }}
+                        >
+                          <Plus size={20} strokeWidth={2.75} />
+                        </span>
+                      </button>
+                    </h3>
 
-                    {/* Back */}
-                    <div className="absolute inset-0 flex items-center justify-between gap-3 rounded-xl border border-[#F7C928]/35 bg-[#800020] px-3.5 py-3 text-[#FAF7EF] shadow-[0_14px_28px_-16px_rgba(128,0,32,0.65)] [transform:rotateX(180deg)] [backface-visibility:hidden] sm:px-5">
-                      <div className="flex min-w-0 items-center gap-3 sm:gap-5">
-                        <span className="shrink-0 font-mono text-xs font-semibold text-[#F7C928]">
-                          {faq.number}
-                        </span>
-                        <p className="line-clamp-2 text-[13.5px] font-medium leading-snug text-[#FAF7EF] sm:text-[15px]">
-                          {faq.answer}
+                    <div
+                      id={`faq-panel-${index}`}
+                      role="region"
+                      aria-labelledby={`faq-button-${index}`}
+                      className="faq-fold"
+                    >
+                      <div className="min-h-0 overflow-hidden">
+                        <p className="relative px-5 pb-10 text-[26px] font-black leading-[1.12] tracking-[-0.03em]">
+                          {answer.split(" ").map((word, i) => (
+                            <span key={i}>
+                              <span
+                                className="faq-word"
+                                style={{ "--d": `${0.1 + i * 0.035}s` } as CSSProperties}
+                              >
+                                {word}
+                              </span>{" "}
+                            </span>
+                          ))}
                         </p>
                       </div>
-                      <span className="flex size-7 shrink-0 items-center justify-center rounded-lg bg-white/15 text-[#F7C928]">
-                        <X size={14} />
-                      </span>
                     </div>
                   </div>
-                </button>
-              </div>
+                </div>
+              </li>
             );
           })}
-        </div>
+        </ul>
 
-        {/* Footer Strip */}
-        <div className="mt-5 flex items-center justify-between gap-3 text-xs sm:text-sm">
-          <span className="text-[#6E6A63]">Need something specific?</span>
-          <a
-            href="https://wa.me/918962531603"
-            target="_blank"
-            rel="noreferrer"
-            className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap border-b border-[#800020] pb-0.5 font-semibold text-[#800020] transition-colors hover:border-[#202124] hover:text-[#202124]"
-          >
-            WhatsApp desk
-            <ArrowUpRight size={15} />
-          </a>
-        </div>
+        <a
+          href="https://wa.me/918962531603"
+          target="_blank"
+          rel="noopener noreferrer"
+          className="mt-6 flex min-h-14 items-center justify-center gap-2 rounded-full bg-[#202124] text-sm font-bold text-[#FAF7EF] transition-transform active:scale-95"
+        >
+          Ask us on WhatsApp
+          <ArrowUpRight size={18} />
+        </a>
       </div>
     </section>
   );

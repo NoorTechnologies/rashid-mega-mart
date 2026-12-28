@@ -5,6 +5,7 @@ import Link from "next/link";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import {
   useEffect,
+  useMemo,
   useRef,
   useState,
   type CSSProperties,
@@ -15,9 +16,8 @@ import { groceryKits } from "@/data/kits";
 const WHATSAPP = "918962531603";
 
 const formatPrice = (price: number) => `₹${price.toLocaleString("en-IN")}`;
-const cleanName = (name: string) => name.replace(/^Demo /, "");
+const cleanName = (name: string) => name.replace(/^Demo /, "").replace(/ Grocery Kit$/, "");
 
-/** Works whether a kit item is a plain string or an object. */
 function itemLabel(item: unknown) {
   if (typeof item === "string") return item;
   const data = (item ?? {}) as Record<string, unknown>;
@@ -28,7 +28,7 @@ function itemLabel(item: unknown) {
 
 const ease = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2);
 const clamp = (t: number) => Math.min(1, Math.max(0, t));
-const colors = ["#800020", "#168447", "#F7C928", "#106B38"];
+const colors = ["#800020", "#168447", "#E6C65B", "#106B38"];
 
 const motion = `
 @media (prefers-reduced-motion: no-preference) {
@@ -55,20 +55,18 @@ const motion = `
 
 type Shape = "sack" | "bottle" | "jar" | "box" | "pouch" | "bar";
 
-// First match wins, so more specific words come first.
 const looks: [RegExp, Shape, string][] = [
   [/washing|detergent|nirma|surf/i, "box", "#2563A8"],
-  [/soap|sabun/i, "bar", "#D9668B"],
+  [/soap|sabun/i, "bar", "#C2416C"],
   [/atta|flour|maida|besan|suji/i, "sack", "#C98B45"],
   [/rice|chawal|poha/i, "sack", "#168447"],
   [/\boil\b|\btel\b|ghee/i, "bottle", "#E5A100"],
   [/dal|chana|rajma|matar/i, "jar", "#E0A81E"],
-  [/sugar|cheeni|shakkar|salt|namak/i, "pouch", "#3B82C4"],
+  [/sugar|cheeni|shakkar|salt|namak/i, "pouch", "#2563EB"],
   [/tea|chai|coffee|biscuit|paste/i, "box", "#800020"],
   [/masala|mirch|haldi|dhaniya|jeera|spice|chilli|turmeric/i, "jar", "#C2410C"],
 ];
 
-/** A simple drawing of the packet, so each item is recognisable at a glance. */
 function ItemArt({ name }: { name: string }) {
   const [, shape, color] = looks.find(([test]) => test.test(name)) ?? [null, "pouch", "#800020"];
 
@@ -121,18 +119,18 @@ function ItemArt({ name }: { name: string }) {
   );
 }
 
-/** Price that rolls to its new value when the kit changes. */
 function Price({ value }: { value: number }) {
   const [shown, setShown] = useState(value);
   const current = useRef(value);
 
   useEffect(() => {
     const from = current.current;
+    if (from === value) return;
     let frame = 0;
     let start = 0;
     const step = (now: number) => {
       start ||= now;
-      const t = clamp((now - start) / 600);
+      const t = clamp((now - start) / 550);
       current.current = Math.round(from + (value - from) * ease(t));
       setShown(current.current);
       if (t < 1) frame = requestAnimationFrame(step);
@@ -145,16 +143,23 @@ function Price({ value }: { value: number }) {
 }
 
 export default function HeroSection() {
+  const sortedKits = useMemo(
+    () => [...groceryKits].sort((a, b) => a.price - b.price),
+    []
+  );
+
   const [activeIndex, setActiveIndex] = useState(0);
   const [front, setFront] = useState(0);
   const [packing, setPacking] = useState(false);
   const [packed, setPacked] = useState(0);
+  const [packRun, setPackRun] = useState(0);
   const [showAll, setShowAll] = useState(false);
 
   const stageRef = useRef<HTMLDivElement>(null);
   const bagRef = useRef<HTMLDivElement>(null);
+  const pillRefs = useRef<(HTMLButtonElement | null)[]>([]);
   const chipRefs = useRef<(HTMLDivElement | null)[]>([]);
-  // Animation values live in a ref so frames never wait for React.
+
   const motionState = useRef({
     angle: 0,
     target: 0,
@@ -166,17 +171,24 @@ export default function HeroSection() {
     since: 0,
   });
 
-  const kit = groceryKits[activeIndex] ?? groceryKits[0];
+  const kit = sortedKits[activeIndex] ?? sortedKits[0];
   const items: readonly unknown[] = kit?.items ?? [];
   const count = Math.min(6, items.length);
   const step = count ? (Math.PI * 2) / count : 1;
+
+  useEffect(() => {
+    pillRefs.current[activeIndex]?.scrollIntoView({
+      behavior: "smooth",
+      inline: "center",
+      block: "nearest",
+    });
+  }, [activeIndex]);
 
   useEffect(() => {
     const stage = stageRef.current;
     if (!stage || !count) return;
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const state = motionState.current;
-    // Every new kit starts inside the bag and bursts out into the carousel.
     const progress: number[] = Array(count).fill(reduce ? 0 : 1);
     Object.assign(state, { angle: -2, target: 0, packing: false, idle: 0, since: 0 });
 
@@ -187,6 +199,7 @@ export default function HeroSection() {
     let bump = -9;
     let shownFront = -1;
     let visible = true;
+
     const observer = new IntersectionObserver(([entry]) => {
       visible = entry.isIntersecting;
     });
@@ -259,6 +272,7 @@ export default function HeroSection() {
     };
 
     setPacking(false);
+    setPacked(0);
     frame = requestAnimationFrame(draw);
     return () => {
       cancelAnimationFrame(frame);
@@ -268,13 +282,16 @@ export default function HeroSection() {
 
   if (!kit) return null;
 
+  const hasOffer = typeof kit.mrp === "number" && kit.mrp > kit.price;
+  const savings = hasOffer ? (kit.savings ?? (kit.mrp as number) - kit.price) : 0;
   const href = "slug" in kit ? `/kits/${String(kit.slug)}` : "/kits";
-  const message = `Hello Rashid Mega Mart, I want to order the ${cleanName(kit.name)} (${formatPrice(kit.price)}).`;
+  const message = `Hello Rashid Mega Mart, I want to order the ${cleanName(kit.name)} Grocery Kit (${formatPrice(kit.price)}).`;
   const ready = packing && packed >= count;
 
   function togglePack(next = !packing) {
     Object.assign(motionState.current, { packing: next, since: 0, idle: 0 });
     setPacking(next);
+    if (next) setPackRun((n) => n + 1);
   }
 
   function turn(direction: number) {
@@ -282,6 +299,16 @@ export default function HeroSection() {
     if (packing) togglePack(false);
     state.target = (Math.round(state.target / step) - direction) * step;
     state.idle = -2;
+  }
+
+  function selectKit(index: number) {
+    if (packing) {
+      Object.assign(motionState.current, { packing: false, since: 0, idle: 0 });
+      setPacking(false);
+      setPacked(0);
+    }
+    setActiveIndex(index);
+    setShowAll(false);
   }
 
   function grab(event: PointerEvent<HTMLDivElement>) {
@@ -310,25 +337,30 @@ export default function HeroSection() {
   return (
     <section
       aria-labelledby="hero-heading"
-      className="overflow-hidden bg-[radial-gradient(circle_at_50%_28%,#FFFFFF,#FAF7EF_42%,#F1E9D8)] text-[#202124]"
+      className="overflow-hidden bg-[radial-gradient(circle_at_50%_24%,#FFFFFF,#FAF7EF_46%,#EFE6D4)] py-7 text-[#202124] sm:py-11"
     >
       <style>{motion}</style>
-      <div className="mx-auto max-w-md px-4 pb-5 pt-3">
-        <h1
-          id="hero-heading"
-          className="text-center text-[clamp(1.9rem,9vw,2.6rem)] font-black leading-[1.02] tracking-[-0.045em]"
-        >
-          {["A month of home,", "packed."].map((line, index) => (
-            <span key={line} className="block overflow-hidden pb-[0.06em]">
-              <span
-                className={`hero-word block ${index ? "text-[#800020]" : ""}`}
-                style={{ animationDelay: `${index * 0.12}s` }}
-              >
-                {line}
+      <div className="mx-auto max-w-lg space-y-5 px-5 sm:max-w-xl sm:space-y-6 sm:px-8">
+        <div className="space-y-2 text-center">
+          <p className="text-[10px] font-extrabold uppercase tracking-[0.26em] text-[#168447]">
+            RASHID MEGA MART · REWA
+          </p>
+          <h1
+            id="hero-heading"
+            className="text-[clamp(2.1rem,9.5vw,3rem)] font-black leading-[1.04] tracking-[-0.045em]"
+          >
+            {["A month of home,", "packed."].map((line, index) => (
+              <span key={line} className="block overflow-hidden pb-[0.06em]">
+                <span
+                  className={`hero-word block ${index ? "text-[#800020]" : ""}`}
+                  style={{ animationDelay: `${index * 0.12}s` }}
+                >
+                  {line}
+                </span>
               </span>
-            </span>
-          ))}
-        </h1>
+            ))}
+          </h1>
+        </div>
 
         <div
           ref={stageRef}
@@ -336,28 +368,28 @@ export default function HeroSection() {
           onPointerMove={drag}
           onPointerUp={release}
           onPointerCancel={release}
-          className="relative isolate h-[min(80vw,36svh)] touch-pan-y select-none"
+          className="relative isolate h-[min(92vw,42svh)] touch-pan-y select-none sm:h-[400px]"
         >
           <div
             aria-hidden="true"
-            className="absolute left-1/2 top-[52%] aspect-square h-[76%] -translate-x-1/2 -translate-y-1/2"
+            className="absolute left-1/2 top-[53%] aspect-square h-[78%] -translate-x-1/2 -translate-y-1/2"
           >
             <div className="h-full w-full rounded-full bg-[radial-gradient(circle_at_35%_30%,#FFE17A,#F7C928_60%,#DDAA0B)]" />
-            <div className="hero-ring absolute -inset-3 rounded-full border-2 border-dashed border-[#800020]/30" />
+            <div className="hero-ring absolute -inset-3.5 rounded-full border-2 border-dashed border-[#800020]/30" />
           </div>
           <div
             aria-hidden="true"
-            className="absolute inset-x-[14%] bottom-0 h-[13%] bg-[radial-gradient(closest-side,rgba(74,42,18,0.4),transparent)]"
+            className="absolute inset-x-[16%] bottom-0 h-[14%] bg-[radial-gradient(closest-side,rgba(74,42,18,0.38),transparent)]"
           />
 
-          <div ref={bagRef} className="absolute inset-x-[12%] bottom-[3%] top-[16%] z-20">
+          <div ref={bagRef} className="absolute inset-x-[14%] bottom-[4%] top-[16%] z-20">
             <Image
               src="/images/Rashid%20Mega%20Mart%20Grocery%20Bag.png"
               alt="Rashid Mega Mart grocery bag"
               fill
               priority
               draggable={false}
-              sizes="(max-width: 448px) 76vw, 330px"
+              sizes="(max-width: 576px) 78vw, 380px"
               className="object-contain object-bottom"
             />
           </div>
@@ -370,7 +402,7 @@ export default function HeroSection() {
               }}
               aria-hidden="true"
               style={{ opacity: 0, borderColor: colors[index % colors.length] }}
-              className="pointer-events-none absolute left-1/2 top-1/2 w-28 rounded-2xl border-b-[5px] bg-white px-2 py-2 text-center shadow-[0_10px_18px_rgba(74,42,18,0.24)]"
+              className="pointer-events-none absolute left-1/2 top-1/2 w-28 rounded-2xl border-b-[5px] bg-white px-2.5 py-2.5 text-center shadow-[0_12px_22px_rgba(74,42,18,0.22)]"
             >
               <ItemArt name={itemLabel(item)} />
               <span className="line-clamp-2 text-[11px] font-black leading-tight">
@@ -380,7 +412,11 @@ export default function HeroSection() {
           ))}
 
           {ready && (
-            <div aria-hidden="true" className="pointer-events-none absolute left-1/2 top-[40%] z-40">
+            <div
+              key={`confetti-${activeIndex}-${packRun}`}
+              aria-hidden="true"
+              className="pointer-events-none absolute left-1/2 top-[40%] z-40"
+            >
               {Array.from({ length: 22 }, (_, i) => (
                 <span
                   key={i}
@@ -388,8 +424,8 @@ export default function HeroSection() {
                   style={
                     {
                       background: colors[i % colors.length],
-                      "--x": `${Math.cos(i * 0.286) * (90 + (i % 3) * 35)}px`,
-                      "--y": `${Math.sin(i * 0.286) * (80 + (i % 4) * 22)}px`,
+                      "--x": `${Math.cos(i * 0.286) * (96 + (i % 3) * 36)}px`,
+                      "--y": `${Math.sin(i * 0.286) * (84 + (i % 4) * 24)}px`,
                     } as CSSProperties
                   }
                 />
@@ -397,32 +433,34 @@ export default function HeroSection() {
             </div>
           )}
           {ready && (
-            <span className="hero-stamp absolute bottom-[8%] right-1 z-40 -rotate-12 rounded-lg border-[3px] border-[#168447] bg-white px-3 py-1 text-base font-black text-[#106B38]">
+            <span
+              key={`stamp-${activeIndex}-${packRun}`}
+              className="hero-stamp absolute bottom-[8%] right-2 z-40 -rotate-12 rounded-lg border-[3px] border-[#168447] bg-white px-3.5 py-1 text-base font-black text-[#106B38]"
+            >
               Packed ✓
             </span>
           )}
         </div>
 
-        {/* Carousel controls and the item in front */}
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-3">
           <button
             type="button"
             aria-label="Previous item"
             onClick={() => turn(-1)}
-            className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-white ring-1 ring-[#202124]/10 active:scale-90"
+            className="grid h-12 w-12 shrink-0 place-items-center rounded-full bg-white ring-1 ring-[#202124]/12 active:scale-90"
           >
             <ChevronLeft size={20} />
           </button>
-          <div className="min-w-0 flex-1 overflow-hidden text-center">
+          <div className="min-w-0 flex-1 overflow-hidden px-1 text-center">
             <p key={`${front}-${packed}-${packing}`} className="hero-name truncate text-sm font-black">
               {packing ? `${packed} of ${count} in the bag` : itemLabel(items[front])}
             </p>
-            <div aria-hidden="true" className="mt-1.5 flex justify-center gap-1">
+            <div aria-hidden="true" className="mt-2 flex justify-center gap-1.5">
               {items.slice(0, count).map((_, i) => (
                 <span
                   key={i}
                   className={`h-1.5 rounded-full transition-all duration-300 ${
-                    (packing ? i < packed : i === front) ? "w-4 bg-[#800020]" : "w-1.5 bg-[#202124]/20"
+                    (packing ? i < packed : i === front) ? "w-5 bg-[#800020]" : "w-1.5 bg-[#202124]/20"
                   }`}
                 />
               ))}
@@ -432,7 +470,7 @@ export default function HeroSection() {
             type="button"
             aria-label="Next item"
             onClick={() => turn(1)}
-            className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-white ring-1 ring-[#202124]/10 active:scale-90"
+            className="grid h-12 w-12 shrink-0 place-items-center rounded-full bg-white ring-1 ring-[#202124]/12 active:scale-90"
           >
             <ChevronRight size={20} />
           </button>
@@ -441,72 +479,81 @@ export default function HeroSection() {
         <button
           type="button"
           onClick={() => togglePack()}
-          className="hero-shine relative mt-3 min-h-12 w-full overflow-hidden rounded-2xl bg-[#800020] text-sm font-black text-white shadow-[0_5px_0_#4A0012] transition-transform active:translate-y-1"
+          className="hero-shine relative min-h-[52px] w-full overflow-hidden rounded-2xl bg-[#800020] px-5 text-sm font-black text-white shadow-[0_5px_0_#4A0012] transition-transform active:translate-y-1"
         >
           {packing ? "Unpack and look again" : "Pack my bag"}
         </button>
 
-        {/* Kit switcher with a sliding highlight */}
         <div
-          role="group"
+          role="tablist"
           aria-label="Choose a grocery kit"
-          className="relative mt-4 grid rounded-full bg-white p-1 ring-1 ring-[#202124]/10"
-          style={{ gridTemplateColumns: `repeat(${groceryKits.length}, minmax(0, 1fr))` }}
+          className="flex snap-x snap-mandatory gap-2 overflow-x-auto rounded-full bg-white p-1.5 ring-1 ring-[#202124]/12 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
         >
-          <span
-            aria-hidden="true"
-            className="absolute bottom-1 left-1 top-1 rounded-full bg-[#202124] transition-transform duration-500 ease-[cubic-bezier(.3,1.4,.5,1)]"
-            style={{
-              width: `calc((100% - 8px) / ${groceryKits.length})`,
-              transform: `translateX(${activeIndex * 100}%)`,
-            }}
-          />
-          {groceryKits.map((entry, index) => (
-            <button
-              key={entry.id}
-              type="button"
-              aria-pressed={index === activeIndex}
-              onClick={() => {
-                setActiveIndex(index);
-                setShowAll(false);
-              }}
-              className={`relative min-h-10 truncate px-1 text-xs font-bold transition-colors ${
-                index === activeIndex ? "text-white" : ""
-              }`}
-            >
-              {cleanName(entry.name).replace(/ Grocery Kit$/, "")}
-            </button>
-          ))}
+          {sortedKits.map((entry, index) => {
+            const active = index === activeIndex;
+            return (
+              <button
+                key={entry.id}
+                ref={(node) => {
+                  pillRefs.current[index] = node;
+                }}
+                type="button"
+                role="tab"
+                aria-selected={active}
+                onClick={() => selectKit(index)}
+                className={`min-h-[40px] shrink-0 snap-center whitespace-nowrap rounded-full px-4 text-xs font-bold transition-all ${
+                  active
+                    ? "bg-[#202124] text-white shadow-xs"
+                    : "text-[#202124]/75 hover:bg-[#FAF7EF]"
+                }`}
+              >
+                {cleanName(entry.name)}
+              </button>
+            );
+          })}
         </div>
 
-        <div className="mt-3 flex items-center gap-3">
-          <p className="shrink-0 tabular-nums">
-            <span className="block text-2xl font-black leading-none text-[#800020]">
+        <div className="flex items-center gap-4 pt-1">
+          <div className="shrink-0 tabular-nums">
+            {hasOffer && (
+              <div className="mb-1 flex items-center gap-1.5">
+                <span className="text-xs font-medium text-[#7A746C] line-through">
+                  {formatPrice(kit.mrp as number)}
+                </span>
+                <span className="rounded-full bg-[#168447]/12 px-2 py-0.5 text-[9px] font-extrabold text-[#106B38]">
+                  SAVE {formatPrice(savings)}
+                </span>
+              </div>
+            )}
+            <span className="block text-2xl font-black leading-none text-[#800020] sm:text-3xl">
               <Price value={kit.price} />
             </span>
-            <span className="text-[11px] font-bold">{items.length} items</span>
-          </p>
+            <span className="mt-1 block text-[11px] font-bold text-[#5E5A54]">
+              {items.length} items
+            </span>
+          </div>
           <a
             href={`https://wa.me/${WHATSAPP}?text=${encodeURIComponent(message)}`}
             target="_blank"
             rel="noopener noreferrer"
-            className="flex min-h-13 flex-1 items-center justify-center gap-2 rounded-2xl bg-[#168447] text-sm font-bold text-white shadow-[0_4px_0_#0C4F2A] transition-transform active:translate-y-1"
+            className="flex min-h-[54px] flex-1 items-center justify-center gap-2.5 rounded-2xl bg-[#168447] px-5 text-sm font-bold text-white shadow-[0_4px_0_#0C4F2A] transition-transform active:translate-y-1"
           >
             <Image src="/Whatsapp-3d.svg" alt="" width={22} height={22} />
             Order on WhatsApp
           </a>
         </div>
-        <p className="mt-2 text-center text-[11px] font-bold text-[#106B38]">
+
+        <p className="text-center text-xs font-bold text-[#106B38]">
           Free delivery up to 5 km
         </p>
 
-        <ul className="mt-3 grid grid-cols-2 gap-1.5">
+        <ul className="grid grid-cols-2 gap-2.5">
           {items.slice(0, showAll ? items.length : 6).map((item, index) => {
             const inBag = packing && (index < packed || (index >= count && ready));
             return (
               <li
                 key={`${activeIndex}-${index}`}
-                className={`hero-name flex min-w-0 items-center gap-2 rounded-lg px-2 py-2 text-[11px] font-bold transition-colors ${
+                className={`hero-name flex min-w-0 items-center gap-2.5 rounded-xl px-3 py-2.5 text-xs font-bold transition-colors ${
                   inBag ? "bg-[#168447]/15 text-[#106B38]" : "bg-white"
                 }`}
                 style={{ animationDelay: `${(index % 8) * 0.05}s` }}
@@ -524,13 +571,14 @@ export default function HeroSection() {
             );
           })}
         </ul>
-        <div className="mt-2 flex justify-center gap-5 text-xs font-bold text-[#800020] underline underline-offset-4">
+
+        <div className="flex justify-center gap-6 pt-1 text-xs font-bold text-[#800020] underline underline-offset-4">
           {items.length > 6 && (
-            <button type="button" className="min-h-10" onClick={() => setShowAll(!showAll)}>
+            <button type="button" className="min-h-[40px]" onClick={() => setShowAll(!showAll)}>
               {showAll ? "Show less" : `See all ${items.length} items`}
             </button>
           )}
-          <Link href={href} className="flex min-h-10 items-center">
+          <Link href={href} className="flex min-h-[40px] items-center">
             Kit details
           </Link>
         </div>

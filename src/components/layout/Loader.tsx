@@ -42,7 +42,7 @@ export default function Loader() {
     gsap.killTweensOf(el);
     gsap.to(el, {
       opacity: 0,
-      duration: 0.22,
+      duration: 0.38,
       ease: "power2.out",
       onComplete: () => {
         unlockScroll();
@@ -54,15 +54,19 @@ export default function Loader() {
 
   useEffect(() => {
     unlockScroll();
-    try {
-      const seen = window.sessionStorage.getItem(SESSION_KEY) === "1";
-      if (!seen) {
+    const timer = window.setTimeout(() => {
+      try {
+        const seen = window.sessionStorage.getItem(SESSION_KEY) === "1";
+        if (!seen) {
+          setVisible(true);
+        }
+      } catch {
         setVisible(true);
       }
-    } catch {
-      setVisible(true);
-    }
+    }, 0);
+
     return () => {
+      window.clearTimeout(timer);
       unlockScroll();
     };
   }, []);
@@ -84,18 +88,17 @@ export default function Loader() {
     const ctx = gsap.context(() => {
       if (prefersReduced) {
         gsap.fromTo(
-          "[data-parchi-overlay]",
-          { opacity: 1 },
-          {
-            opacity: 0,
-            duration: 0.35,
-            delay: 0.2,
-            ease: "power1.out",
-            onComplete: () => {
-              finishLoader();
-            },
-          }
+          "[data-parchi-logo]",
+          { opacity: 0.7 },
+          { opacity: 1, duration: 0.35, ease: "power1.out" }
         );
+        gsap.to("[data-parchi-overlay]", {
+          opacity: 0,
+          duration: 0.35,
+          delay: 0.9,
+          ease: "power1.out",
+          onComplete: () => finishLoader(),
+        });
         return;
       }
 
@@ -106,10 +109,16 @@ export default function Loader() {
       });
 
       tl.fromTo(
-        "[data-parchi-slip]",
-        { scaleY: 0.08, opacity: 0.4, transformOrigin: "top center" },
-        { scaleY: 1, opacity: 1, duration: 0.36, ease: "power2.out" }
+        "[data-parchi-logo]",
+        { opacity: 0, scale: 0.92, y: -8 },
+        { opacity: 1, scale: 1, y: 0, duration: 0.32, ease: "power2.out" }
       )
+        .fromTo(
+          "[data-parchi-slip]",
+          { scaleY: 0.08, opacity: 0.4, transformOrigin: "top center" },
+          { scaleY: 1, opacity: 1, duration: 0.34, ease: "power2.out" },
+          "-=0.1"
+        )
         .fromTo(
           "[data-parchi-row]",
           { opacity: 0, y: 8 },
@@ -117,10 +126,10 @@ export default function Loader() {
             opacity: 1,
             y: 0,
             duration: 0.14,
-            stagger: 0.14,
+            stagger: 0.12,
             ease: "power2.out",
           },
-          "-=0.08"
+          "-=0.06"
         )
         .fromTo(
           "[data-parchi-tick]",
@@ -129,14 +138,14 @@ export default function Loader() {
             opacity: 1,
             scale: 1,
             duration: 0.1,
-            stagger: 0.14,
+            stagger: 0.12,
             ease: "back.out(2)",
           },
           "<0.04"
         )
         .fromTo(
           "[data-parchi-stamp]",
-          { opacity: 0, scale: 1.55, rotate: -14 },
+          { opacity: 0, scale: 1.45, rotate: -14 },
           {
             opacity: 1,
             scale: 1,
@@ -144,26 +153,31 @@ export default function Loader() {
             duration: 0.22,
             ease: "power3.out",
           },
-          "+=0.05"
+          "+=0.06"
         )
+        .to("[data-parchi-logo]", {
+          scale: 1.06,
+          duration: 0.45,
+          ease: "sine.inOut",
+        })
         .to(
           "[data-parchi-slip]",
           {
-            y: 88,
-            scale: 0.55,
+            y: 72,
+            scale: 0.65,
             opacity: 0,
-            duration: 0.34,
+            duration: 0.3,
             ease: "power2.in",
           },
-          "+=0.14"
+          "-=0.1"
         )
         .to(
           "[data-parchi-bag]",
           {
-            y: -26,
+            y: -22,
             scale: 0.92,
             opacity: 0,
-            duration: 0.28,
+            duration: 0.26,
             ease: "power2.inOut",
           },
           "-=0.18"
@@ -194,7 +208,21 @@ export default function Loader() {
         Skip
       </button>
 
-      <div className="flex w-full max-w-[320px] flex-col items-center gap-3">
+      <div className="flex w-full max-w-[340px] flex-col items-center gap-3.5">
+        <div
+          data-parchi-logo
+          className="flex flex-col items-center justify-center"
+        >
+          <Image
+            src="/images/logo.png"
+            alt="Rashid Mega Mart"
+            width={280}
+            height={104}
+            priority
+            className="h-20 w-auto object-contain sm:h-24"
+          />
+        </div>
+
         <div
           data-parchi-slip
           className="relative w-full rounded-xl border border-[#202124]/15 bg-[#FFFEFB] px-4 py-3.5 shadow-[0_10px_28px_rgba(32,33,36,0.08)]"
@@ -236,13 +264,13 @@ export default function Loader() {
 
         <div
           data-parchi-bag
-          className="relative h-20 w-20 overflow-hidden rounded-2xl border border-[#202124]/10 bg-white/80 p-1.5"
+          className="relative h-16 w-16 overflow-hidden rounded-2xl border border-[#202124]/10 bg-white/80 p-1.5"
         >
           <Image
             src="/images/Rashid Mega Mart Grocery Bag.png"
             alt="Rashid Mega Mart Grocery Bag"
             fill
-            sizes="80px"
+            sizes="64px"
             priority
             className="object-contain p-1"
           />
