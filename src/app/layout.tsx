@@ -12,8 +12,36 @@ const roboto = Roboto({
 });
 
 export const metadata: Metadata = {
-  title: "Rashid Mega Mart | Rewa",
-  description: "Grocery kits and everyday essentials delivered in Rewa.",
+  metadataBase: new URL("https://rashidmegamartv0-1.vercel.app"),
+  title: {
+    default: "Rashid Mega Mart | Rewa",
+    template: "%s | Rashid Mega Mart",
+  },
+  description:
+    "Everyday essentials and grocery kits delivered in Ghoghar, Rewa.",
+  openGraph: {
+    title: "Rashid Mega Mart | Rewa",
+    description:
+      "Everyday essentials and grocery kits delivered in Ghoghar, Rewa.",
+    url: "/",
+    siteName: "Rashid Mega Mart",
+    images: [
+      {
+        url: "/opengraph-image.png",
+        width: 1734,
+        height: 907,
+        alt: "Rashid Mega Mart — Everyday Essentials. Made Simpler.",
+      },
+    ],
+    type: "website",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Rashid Mega Mart | Rewa",
+    description:
+      "Everyday essentials and grocery kits delivered in Ghoghar, Rewa.",
+    images: ["/opengraph-image.png"],
+  },
 };
 
 export default function RootLayout({
