@@ -12,7 +12,7 @@ const roboto = Roboto({
 });
 
 export const metadata: Metadata = {
-  metadataBase: new URL("https://rashidmegamartv0-1.vercel.app"),
+  metadataBase: new URL("https://rashid-mega-mart-alpha.vercel.app"),
   title: {
     default: "Rashid Mega Mart | Rewa",
     template: "%s | Rashid Mega Mart",
