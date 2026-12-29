@@ -22,11 +22,11 @@ const themes = [
 
 const motion = `
 .faq-stack { --spring: cubic-bezier(.34,1.45,.5,1); }
-.faq-item { margin-top: -18px; transition: margin .6s var(--spring), transform .6s var(--spring); }
+.faq-item { margin-top: -14px; transition: margin .6s var(--spring), transform .6s var(--spring); }
 .faq-item:first-child { margin-top: 0; }
-.faq-item.is-open { margin-top: 10px; margin-bottom: 28px; transform: scale(1.025); }
+.faq-item.is-open { margin-top: 6px; margin-bottom: 16px; transform: scale(1.012); }
 .faq-item.is-open:first-child { margin-top: 0; }
-.faq-card:active { transform: scale(.975); }
+.faq-card:active { transform: scale(.98); }
 .faq-card { transition: transform .25s ease-out; }
 .faq-fold { display: grid; grid-template-rows: 0fr; visibility: hidden;
   transition: grid-template-rows .55s cubic-bezier(.22,1,.36,1), visibility .55s; }
@@ -53,13 +53,13 @@ export default function FAQSection() {
   return (
     <section
       aria-labelledby="faq-heading"
-      className="overflow-hidden bg-[#FAF7EF] px-4 py-8 text-[#202124] sm:py-12"
+      className="overflow-hidden bg-[#FAF7EF] px-4 py-6 text-[#202124] sm:py-8"
     >
       <style>{motion}</style>
       <div className="mx-auto max-w-xl">
         <h2
           id="faq-heading"
-          className="text-[clamp(2.75rem,14vw,4.5rem)] font-black leading-[0.9] tracking-[-0.055em]"
+          className="text-[clamp(2.5rem,12vw,4rem)] font-black leading-[0.9] tracking-[-0.055em]"
         >
           <span className="text-[#800020]">Ask.</span>{" "}
           <span className="text-[#168447]">Tap.</span>
@@ -68,7 +68,7 @@ export default function FAQSection() {
           </span>
         </h2>
 
-        <ul className="faq-stack mt-6">
+        <ul className="faq-stack mt-4">
           {faqs.map(([question, answer], index) => {
             const isOpen = open === index;
             const theme = themes[index % themes.length];
@@ -81,12 +81,12 @@ export default function FAQSection() {
               >
                 <div className="faq-enter">
                   <div
-                    className="faq-card relative overflow-hidden rounded-[26px] border border-[#800020]/10 shadow-[0_-8px_20px_-10px_rgba(32,33,36,0.35)]"
+                    className="faq-card relative overflow-hidden rounded-[24px] border border-[#800020]/10 shadow-[0_-8px_20px_-10px_rgba(32,33,36,0.35)]"
                     style={{ background: theme.card, color: theme.text }}
                   >
                     <span
                       aria-hidden="true"
-                      className="faq-mark pointer-events-none absolute -bottom-10 -right-2 text-[11rem] font-black leading-none"
+                      className="faq-mark pointer-events-none absolute -bottom-10 -right-2 text-[10rem] font-black leading-none"
                     >
                       ?
                     </span>
@@ -97,19 +97,19 @@ export default function FAQSection() {
                         aria-expanded={isOpen}
                         aria-controls={`faq-panel-${index}`}
                         onClick={() => setOpen(isOpen ? null : index)}
-                        className="flex min-h-[86px] w-full items-center gap-3 px-5 pb-[18px] text-left outline-none focus-visible:underline"
+                        className="flex min-h-[68px] w-full items-center gap-3 px-4 pb-3 text-left outline-none focus-visible:underline sm:px-5"
                       >
-                        <span className="flex-1 pt-[18px] text-base font-extrabold leading-snug tracking-[-0.01em]">
+                        <span className="flex-1 pt-3 text-[15px] font-extrabold leading-snug tracking-[-0.01em] sm:text-base">
                           {question}
                         </span>
                         <span
                           aria-hidden="true"
-                          className={`mt-[18px] grid h-10 w-10 shrink-0 place-items-center rounded-full transition-transform duration-500 ${
+                          className={`mt-3 grid h-9 w-9 shrink-0 place-items-center rounded-full transition-transform duration-500 ${
                             isOpen ? "rotate-[135deg]" : ""
                           }`}
                           style={{ background: theme.accent, color: theme.on }}
                         >
-                          <Plus size={20} strokeWidth={2.75} />
+                          <Plus size={18} strokeWidth={2.75} />
                         </span>
                       </button>
                     </h3>
@@ -121,7 +121,7 @@ export default function FAQSection() {
                       className="faq-fold"
                     >
                       <div className="min-h-0 overflow-hidden">
-                        <p className="relative px-5 pb-10 text-[26px] font-black leading-[1.12] tracking-[-0.03em]">
+                        <p className="relative px-4 pb-6 text-xl font-black leading-[1.16] tracking-[-0.025em] sm:px-5 sm:text-[22px]">
                           {answer.split(" ").map((word, i) => (
                             <span key={i}>
                               <span
@@ -146,7 +146,7 @@ export default function FAQSection() {
           href="https://wa.me/918962531603"
           target="_blank"
           rel="noopener noreferrer"
-          className="mt-6 flex min-h-14 items-center justify-center gap-2 rounded-full bg-[#202124] text-sm font-bold text-[#FAF7EF] transition-transform active:scale-95"
+          className="mt-4 flex min-h-12 items-center justify-center gap-2 rounded-full bg-[#202124] text-sm font-bold text-[#FAF7EF] transition-transform active:scale-95"
         >
           Ask us on WhatsApp
           <ArrowUpRight size={18} />

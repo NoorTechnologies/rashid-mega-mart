@@ -1,3 +1,4 @@
+import Footer from "@/components/Footer";
 import HeroSection from "@/components/home/HeroSection";
 import GroceryKitCarousel from "@/components/home/GroceryKitCarousel";
 import GroceryBagScrollSection from "@/components/home/GroceryBagScrollSection";
@@ -25,6 +26,7 @@ export default function HomePage() {
       <GroceryBagScrollSection />
       <FAQSection />
       <GoogleReviewsSection />
+      <Footer />
     </>
   );
 }

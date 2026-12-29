@@ -16,6 +16,8 @@ import {
   Pause,
   Play,
   Star,
+  MapPin,
+  Quote,
 } from "lucide-react";
 
 const REVIEW_URL = "https://maps.app.goo.gl/peGoceS36ZfBqKsdA";
@@ -114,7 +116,7 @@ const avatarColors = [
 ];
 
 const controlClass =
-  "grid size-10 shrink-0 place-items-center rounded-full border border-[#DADCE0] bg-white text-[#3C4043] transition hover:border-[#AEB4BB] hover:bg-[#F8F9FA] focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-[#4285F4] active:scale-95 sm:size-11";
+  "grid size-10 shrink-0 place-items-center rounded-full border border-[#DADCE0] bg-white text-[#3C4043] transition duration-200 hover:border-[#800020]/30 hover:bg-[#FAF7EF] hover:text-[#800020] focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-[#4285F4] active:scale-90 sm:size-11";
 
 function GoogleLogo() {
   return (
@@ -125,7 +127,7 @@ function GoogleLogo() {
     >
       <svg
         viewBox="0 0 48 48"
-        className="size-8 shrink-0 sm:size-9"
+        className="size-7 shrink-0 sm:size-8"
         aria-hidden="true"
       >
         <path
@@ -146,7 +148,7 @@ function GoogleLogo() {
         />
       </svg>
 
-      <span className="text-[27px] font-medium tracking-[-1.5px] sm:text-[30px]">
+      <span className="text-[25px] font-medium tracking-[-1.4px] sm:text-[28px]">
         <span className="text-[#4285F4]">G</span>
         <span className="text-[#EA4335]">o</span>
         <span className="text-[#FBBC05]">o</span>
@@ -168,7 +170,7 @@ function GoogleStars({ rating }: { rating: number }) {
       {Array.from({ length: rating }, (_, index) => (
         <Star
           key={index}
-          size={16}
+          size={15}
           fill="currentColor"
           strokeWidth={0}
           aria-hidden="true"
@@ -205,14 +207,21 @@ export default function GoogleReviewsSection() {
   }, []);
 
   const next = useCallback(() => {
-    show(active + 1);
-  }, [active, show]);
+    setActive(
+      (current) => (current + visibleCount) % reviews.length
+    );
+    setPaused(true);
+  }, [visibleCount]);
 
   const previous = useCallback(() => {
-    show(active - 1);
-  }, [active, show]);
+    setActive(
+      (current) =>
+        (current - visibleCount + reviews.length) % reviews.length
+    );
+    setPaused(true);
+  }, [visibleCount]);
 
-  // Responsive visible card count.
+  // Responsive card count
   useEffect(() => {
     const desktop = window.matchMedia("(min-width: 1024px)");
     const tablet = window.matchMedia("(min-width: 640px)");
@@ -234,14 +243,14 @@ export default function GoogleReviewsSection() {
     };
   }, []);
 
-  // Observe section visibility.
+  // Viewport visibility
   useEffect(() => {
     const root = rootRef.current;
     if (!root) return;
 
     const observer = new IntersectionObserver(
       ([entry]) => setVisible(entry.isIntersecting),
-      { threshold: 0.2 }
+      { threshold: 0.15 }
     );
 
     observer.observe(root);
@@ -249,7 +258,7 @@ export default function GoogleReviewsSection() {
     return () => observer.disconnect();
   }, []);
 
-  // Automatically advance by the number of visible cards.
+  // Autoplay
   useEffect(() => {
     if (!running) return;
 
@@ -262,7 +271,7 @@ export default function GoogleReviewsSection() {
     return () => window.clearInterval(interval);
   }, [running, visibleCount]);
 
-  // Animate cards with reduced-motion support.
+  // Card animation
   useEffect(() => {
     const cards = cardRefs.current.filter(
       (card): card is HTMLElement => card !== null
@@ -277,11 +286,11 @@ export default function GoogleReviewsSection() {
       () => {
         gsap.fromTo(
           cards,
-          { opacity: 0, y: 12 },
+          { opacity: 0, y: 14 },
           {
             opacity: 1,
             y: 0,
-            duration: 0.38,
+            duration: 0.42,
             stagger: 0.07,
             ease: "power2.out",
             clearProps: "all",
@@ -309,30 +318,49 @@ export default function GoogleReviewsSection() {
     <section
       ref={rootRef}
       aria-labelledby="reviews-heading"
-      className="overflow-hidden bg-[#FAF7EF] px-4 py-9 text-[#202124] sm:px-6 sm:py-12 lg:px-8 lg:py-14"
+      className="relative overflow-hidden bg-[#FAF7EF] px-4 py-10 text-[#202124] sm:px-6 sm:py-14 lg:px-8 lg:py-[76px]"
     >
-      <div className="mx-auto max-w-6xl">
-        <header className="mb-7 text-center sm:mb-9">
-          <GoogleLogo />
+      {/* Decorative accents */}
+      <div className="pointer-events-none absolute -right-24 top-16 h-56 w-56 rounded-full bg-[#F7C928]/10 blur-3xl" />
+      <div className="pointer-events-none absolute -left-24 bottom-10 h-56 w-56 rounded-full bg-[#800020]/5 blur-3xl" />
+
+      <div className="relative mx-auto max-w-6xl">
+
+        {/* Header */}
+        <header className="mb-7 text-center sm:mb-10">
+          <div className="flex justify-center">
+            <GoogleLogo />
+          </div>
+
+          <div className="mx-auto mt-3 flex items-center justify-center gap-2">
+            <span className="h-px w-7 bg-[#800020]/30" />
+            <span className="text-[9px] font-extrabold uppercase tracking-[0.2em] text-[#800020]">
+              Customer experiences
+            </span>
+            <span className="h-px w-7 bg-[#800020]/30" />
+          </div>
 
           <h2
             id="reviews-heading"
-            className="mt-3 text-[25px] font-semibold leading-tight tracking-[-0.8px] text-[#202124] sm:text-3xl"
+            className="mt-3 text-[27px] font-extrabold leading-[1.12] tracking-[-1.1px] sm:text-4xl lg:text-[42px]"
           >
-            What people are saying
+            Real experiences.
+            <span className="text-[#800020]"> Real value.</span>
           </h2>
 
-          <p className="mx-auto mt-2 max-w-md text-sm leading-6 text-[#5F6368] sm:text-base">
-            Customer experiences from the Rashid Mega Mart community.
+          <p className="mx-auto mt-2 max-w-md text-[12px] leading-5 text-[#686868] sm:text-sm sm:leading-6">
+            Discover what customers appreciate about shopping at Rashid Mega Mart.
           </p>
 
           {IS_DEMO_DATA && (
-            <span className="mt-3 inline-flex items-center rounded-full border border-[#DADCE0] bg-white px-3 py-1 text-[11px] font-medium text-[#5F6368]">
+            <span className="mt-3 inline-flex items-center gap-1.5 rounded-full border border-[#DADCE0] bg-white px-3 py-1.5 text-[10px] font-semibold text-[#5F6368]">
+              <span className="size-1.5 rounded-full bg-[#F7C928]" />
               Sample reviews · Demo content
             </span>
           )}
         </header>
 
+        {/* Reviews */}
         <div
           onPointerEnter={(event) => {
             if (event.pointerType === "mouse") setHovered(true);
@@ -348,7 +376,6 @@ export default function GoogleReviewsSection() {
             startX.current = null;
           }}
           onFocusCapture={() => setPaused(true)}
-          aria-live="off"
           className="min-w-0"
         >
           <div
@@ -361,11 +388,15 @@ export default function GoogleReviewsSection() {
                 ref={(node) => {
                   cardRefs.current[reviewIndex] = node;
                 }}
-                className="flex min-h-[220px] flex-col rounded-xl border border-[#DADCE0] bg-white p-4 shadow-[0_1px_3px_rgba(60,64,67,0.10)] transition-shadow duration-200 hover:shadow-[0_3px_12px_rgba(60,64,67,0.12)] sm:min-h-[235px] sm:p-5"
+                className="group relative flex min-h-[230px] flex-col overflow-hidden rounded-2xl border border-[#E5E1D8] bg-white p-4 shadow-[0_2px_8px_rgba(32,33,36,0.035)] transition duration-300 hover:-translate-y-1 hover:border-[#800020]/20 hover:shadow-[0_12px_28px_rgba(32,33,36,0.07)] sm:min-h-[245px] sm:p-5"
               >
-                <div className="flex items-center gap-3">
+                <div className="absolute right-4 top-4 text-[#800020]/[0.07] transition duration-300 group-hover:text-[#800020]/15">
+                  <Quote size={42} fill="currentColor" strokeWidth={0} />
+                </div>
+
+                <div className="relative flex items-center gap-3">
                   <div
-                    className={`grid size-10 shrink-0 place-items-center rounded-full text-sm font-semibold ${
+                    className={`grid size-11 shrink-0 place-items-center rounded-full text-xs font-extrabold ${
                       avatarColors[reviewIndex % avatarColors.length]
                     }`}
                     aria-hidden="true"
@@ -374,36 +405,40 @@ export default function GoogleReviewsSection() {
                   </div>
 
                   <div className="min-w-0 flex-1">
-                    <h3 className="truncate text-sm font-semibold text-[#202124]">
+                    <h3 className="truncate text-[13px] font-extrabold text-[#202124] sm:text-sm">
                       {review.name}
                     </h3>
-                    <p className="truncate text-xs text-[#5F6368]">
+
+                    <p className="mt-0.5 flex items-center gap-1 truncate text-[10px] text-[#80868B] sm:text-[11px]">
+                      <MapPin size={10} className="shrink-0" />
                       {review.location}
                     </p>
                   </div>
 
-                  <span
-                    className="shrink-0 text-xs text-[#70757A]"
-                    title={review.timeAgo}
-                  >
+                  <span className="shrink-0 text-[10px] font-medium text-[#80868B]">
                     {review.timeAgo}
                   </span>
                 </div>
 
-                <div className="mt-4 flex items-center gap-2">
+                <div className="relative mt-5 flex items-center gap-2">
                   <GoogleStars rating={review.rating} />
-                  <span className="text-xs font-medium text-[#5F6368]">
+
+                  <span className="text-[10px] font-bold text-[#5F6368]">
                     {review.rating}.0
                   </span>
                 </div>
 
-                <blockquote className="mt-3 flex-1 text-[14px] leading-[1.65] text-[#3C4043]">
+                <blockquote className="relative mt-3 flex-1 text-[13px] leading-[1.75] text-[#3C4043] sm:text-[14px]">
                   “{review.text}”
                 </blockquote>
 
-                <div className="mt-4 border-t border-[#F1F3F4] pt-3">
-                  <span className="text-[11px] font-medium tracking-wide text-[#80868B]">
-                    CUSTOMER EXPERIENCE
+                <div className="mt-5 flex items-center justify-between border-t border-[#F1F3F4] pt-3">
+                  <span className="text-[9px] font-bold uppercase tracking-[0.13em] text-[#9AA0A6]">
+                    Customer feedback
+                  </span>
+
+                  <span className="text-[10px] font-bold text-[#168447]">
+                    Verified demo
                   </span>
                 </div>
               </article>
@@ -411,7 +446,8 @@ export default function GoogleReviewsSection() {
           </div>
         </div>
 
-        <div className="mt-5 flex flex-wrap items-center justify-between gap-4">
+        {/* Controls */}
+        <div className="mt-5 flex items-center justify-between gap-3 sm:mt-6">
           <div
             className="flex items-center gap-1.5"
             role="group"
@@ -426,7 +462,7 @@ export default function GoogleReviewsSection() {
                 aria-current={active === index ? "true" : undefined}
                 className={`h-2 rounded-full transition-all duration-300 focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-[#4285F4] ${
                   active === index
-                    ? "w-6 bg-[#4285F4]"
+                    ? "w-6 bg-[#800020]"
                     : "w-2 bg-[#DADCE0] hover:bg-[#9AA0A6]"
                 }`}
               />
@@ -441,7 +477,7 @@ export default function GoogleReviewsSection() {
               aria-label={paused ? "Resume autoplay" : "Pause autoplay"}
               title={paused ? "Resume autoplay" : "Pause autoplay"}
             >
-              {paused ? <Play size={16} /> : <Pause size={16} />}
+              {paused ? <Play size={15} /> : <Pause size={15} />}
             </button>
 
             <button
@@ -450,7 +486,7 @@ export default function GoogleReviewsSection() {
               onClick={previous}
               aria-label="Previous reviews"
             >
-              <ArrowLeft size={18} />
+              <ArrowLeft size={17} />
             </button>
 
             <button
@@ -459,35 +495,41 @@ export default function GoogleReviewsSection() {
               onClick={next}
               aria-label="Next reviews"
             >
-              <ArrowRight size={18} />
+              <ArrowRight size={17} />
             </button>
           </div>
         </div>
 
-        <div className="mt-7 flex flex-col items-center justify-center gap-3 border-t border-[#E5E1D8] pt-6 text-center sm:flex-row sm:justify-between sm:text-left">
-          <div>
-            <p className="text-sm font-semibold text-[#202124]">
-              Visited Rashid Mega Mart?
-            </p>
-            <p className="mt-1 text-xs text-[#5F6368]">
-              Share your experience with the community.
-            </p>
-          </div>
+        {/* Google review CTA */}
+        <div className="mt-7 overflow-hidden rounded-2xl border border-[#E5E1D8] bg-white sm:mt-9">
+          <div className="flex flex-col gap-4 p-4 sm:flex-row sm:items-center sm:justify-between sm:p-5">
+            <div>
+              <p className="text-sm font-extrabold text-[#202124] sm:text-base">
+                Visited Rashid Mega Mart?
+              </p>
 
-          <a
-            href={REVIEW_URL}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex min-h-11 items-center justify-center gap-2 rounded-full border border-[#DADCE0] bg-white px-5 text-sm font-semibold text-[#1A73E8] transition hover:bg-[#F8F9FA] focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-[#4285F4] active:scale-[0.98]"
-          >
-            Write a Google review
-            <ArrowUpRight size={17} />
-          </a>
+              <p className="mt-1 text-[11px] leading-5 text-[#686868] sm:text-xs">
+                Share your experience with the community.
+              </p>
+            </div>
+
+            <a
+              href={REVIEW_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-[#800020] px-5 text-xs font-extrabold text-white transition duration-300 hover:-translate-y-0.5 hover:bg-[#650019] hover:shadow-lg hover:shadow-[#800020]/15 active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-[#800020] sm:text-sm"
+            >
+              Write a Google review
+              <ArrowUpRight size={16} />
+            </a>
+          </div>
         </div>
 
-        <p className="mt-5 text-center text-[11px] font-medium tracking-[0.12em] text-[#80868B]">
-          RASHID MEGA MART · GHOGHAR, REWA
-        </p>
+        <div className="mt-6 text-center">
+          <span className="text-[9px] font-extrabold tracking-[0.2em] text-[#9A9388]">
+            RASHID MEGA MART · GHOGHAR, REWA
+          </span>
+        </div>
       </div>
     </section>
   );

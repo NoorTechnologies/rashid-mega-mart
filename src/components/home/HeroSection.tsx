@@ -1,4 +1,5 @@
-﻿"use client";
+"use client";
+import gsap from "gsap";
 
 import Image from "next/image";
 import Link from "next/link";
@@ -143,6 +144,24 @@ function Price({ value }: { value: number }) {
 }
 
 export default function HeroSection() {
+  useEffect(() => {
+    const ctx = gsap.context(() => {
+      gsap.matchMedia().add("(prefers-reduced-motion: no-preference)", () => {
+        gsap.fromTo(
+          ".rmm-hl-wrap",
+          { y: 14, opacity: 0 },
+          { y: 0, opacity: 1, duration: 0.65, ease: "power3.out", clearProps: "transform,opacity" }
+        );
+        gsap.to(".rmm-hl-bar", {
+          scaleX: 1,
+          duration: 0.7,
+          delay: 0.25,
+          ease: "power2.out",
+        });
+      });
+    });
+    return () => ctx.revert();
+  }, []);
   const sortedKits = useMemo(
     () => [...groceryKits].sort((a, b) => a.price - b.price),
     []
@@ -347,18 +366,19 @@ export default function HeroSection() {
           </p>
           <h1
             id="hero-heading"
-            className="text-[clamp(2.1rem,9.5vw,3rem)] font-black leading-[1.04] tracking-[-0.045em]"
+            className="text-[clamp(1.75rem,7.2vw,2.75rem)] font-black leading-[1.06] tracking-[-0.035em]"
           >
-            {["A month of home,", "packed."].map((line, index) => (
-              <span key={line} className="block overflow-hidden pb-[0.06em]">
-                <span
-                  className={`hero-word block ${index ? "text-[#800020]" : ""}`}
-                  style={{ animationDelay: `${index * 0.12}s` }}
-                >
-                  {line}
-                </span>
+            <span className="block overflow-hidden pb-[0.06em]">
+              <span className="hero-line block text-[#1E1B18]">
+                Trusted quality without the market rush,
               </span>
-            ))}
+            </span>
+            <span className="block overflow-hidden pb-[0.12em]">
+              <span className="hero-line rmm-hl-wrap relative inline-block bg-gradient-to-r from-[#800020] to-[#C2410C] bg-clip-text text-transparent">
+                now freshly packed at home.
+                <span className="rmm-hl-bar absolute left-0 bottom-0 h-[3px] w-full origin-left scale-x-0 rounded-full bg-amber-300/85" />
+              </span>
+            </span>
           </h1>
         </div>
 

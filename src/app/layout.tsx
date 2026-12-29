@@ -27,10 +27,10 @@ export const metadata: Metadata = {
     siteName: "Rashid Mega Mart",
     images: [
       {
-        url: "/opengraph-image.png",
-        width: 1734,
-        height: 907,
-        alt: "Rashid Mega Mart — Everyday Essentials. Made Simpler.",
+        url: "/og-image.jpg",
+        width: 1200,
+        height: 630,
+        alt: "Rashid Mega Mart - Everyday Essentials. Made Simpler.",
       },
     ],
     type: "website",
@@ -40,7 +40,12 @@ export const metadata: Metadata = {
     title: "Rashid Mega Mart | Rewa",
     description:
       "Everyday essentials and grocery kits delivered in Ghoghar, Rewa.",
-    images: ["/opengraph-image.png"],
+    images: [
+      {
+        url: "/og-image.jpg",
+        alt: "Rashid Mega Mart - Everyday Essentials. Made Simpler.",
+      },
+    ],
   },
 };
 
