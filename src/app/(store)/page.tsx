@@ -1,5 +1,4 @@
 import HeroSection from "@/components/home/HeroSection";
-import BrandMarquee from "@/components/home/BrandMarquee";
 import GroceryKitCarousel from "@/components/home/GroceryKitCarousel";
 import GroceryBagScrollSection from "@/components/home/GroceryBagScrollSection";
 import FAQSection from "@/components/home/FAQSection";
@@ -21,7 +20,6 @@ export default function HomePage() {
           />
         </div>
       </section>
-      <BrandMarquee />
       <GroceryKitCarousel />
       <ReferAndEarnCard referralCode="RASHID50" />
       <GroceryBagScrollSection />
