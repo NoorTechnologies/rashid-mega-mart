@@ -91,6 +91,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
 
       if (saved) {
         const parsed: unknown = JSON.parse(saved);
+        // eslint-disable-next-line react-hooks/set-state-in-effect -- Restore persisted cart after client hydration.
         setItems(normalizeCart(parsed));
       }
     } catch {

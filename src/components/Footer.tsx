@@ -14,6 +14,7 @@ const explore = [
   { label: "Home", href: "/" },
   { label: "All Kits", href: "/kits" },
   { label: "Offers", href: "/offer" },
+    { label: "Book", href: "/book" },
   { label: "Cart", href: "/cart" },
   { label: "More", href: "/more" },
 ];

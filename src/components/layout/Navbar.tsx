@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
+import Image from "next/image";
 import { usePathname, useRouter } from "next/navigation";
 import gsap from "gsap";
 import {
@@ -181,9 +182,11 @@ useEffect(() => {
             aria-label="Rashid Mega Mart Home"
             className="flex shrink-0 items-center rounded-full px-1 py-0.5 transition hover:bg-transparent/35"
           >
-            <img
+            <Image
               src="/images/logo.png"
               alt="Rashid Mega Mart"
+              width={120}
+              height={40}
               className="h-7 w-auto object-contain sm:h-9"
             />
           </Link>
@@ -231,7 +234,7 @@ useEffect(() => {
           <div className="relative flex shrink-0 items-center gap-1">
             <button
               type="button"
-              onClick={() => { setMoreOpen(false); window.location.href = "/more"; }}
+              onClick={() => { setMoreOpen(false); router.push("/more"); }}
               aria-expanded={moreOpen}
               aria-haspopup="menu"
               className="hidden md:inline-flex h-8 items-center gap-1 rounded-full border border-white/65 bg-transparent/45 px-2.5 text-[11px] font-bold text-[#800020] bg-transparent transition active:scale-95 sm:h-9 sm:px-3 sm:text-xs"
@@ -399,7 +402,7 @@ useEffect(() => {
 
         <button
           type="button"
-          onClick={() => { setMoreOpen(false); window.location.href = "/more"; }}
+          onClick={() => { setMoreOpen(false); router.push("/more"); }}
           aria-expanded={moreOpen}
           aria-haspopup="menu"
           aria-label="More options"
@@ -419,12 +422,14 @@ useEffect(() => {
         aria-label="Contact Rashid Mega Mart"
         className="fixed bottom-[82px] left-3 z-[60] flex items-center gap-2 rounded-full border border-[#E5B91B] bg-[#F7C928] py-2 pl-2 pr-4 text-xs font-extrabold text-[#202124] shadow-[0_10px_30px_rgba(32,33,36,0.20)] transition hover:scale-105 active:scale-95 md:bottom-6 md:left-auto md:right-6"
       >
-        <img
+        <Image
           src="/Whatsapp-3d.svg"
           alt=""
           aria-hidden="true"
+          width={32}
+          height={32}
           className="size-8 object-contain"
-        />
+/>
         Contact
       </Link>
       {/* FULL-SCREEN MOBILE-FIRST SEARCH OVERLAY (ALL KITS) */}

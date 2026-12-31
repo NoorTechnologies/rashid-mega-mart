@@ -62,11 +62,31 @@ export default function KitsPage() {
             </div>
           </div>
 
+          <Link
+            href="/kits/create-your-kit"
+            className="group mb-5 flex min-w-0 items-center justify-between gap-3 overflow-hidden rounded-2xl border border-[#800020]/15 bg-[#800020] px-4 py-4 text-white shadow-[0_5px_18px_rgba(128,0,32,0.10)] transition-all duration-300 hover:-translate-y-0.5 hover:shadow-[0_10px_25px_rgba(128,0,32,0.16)] sm:mb-7 sm:px-6 sm:py-5"
+          >
+            <div className="min-w-0">
+              <p className="text-[9px] font-extrabold uppercase tracking-[0.2em] text-[#F7C928] sm:text-[10px]">
+                YOUR KIT · YOUR CHOICE
+              </p>
+              <h2 className="mt-1 text-lg font-extrabold tracking-tight sm:text-2xl">
+                Make Your Own Kit
+              </h2>
+              <p className="mt-1 text-[10px] leading-5 text-white/75 sm:text-xs">
+                Choose your favourite grocery essentials.
+              </p>
+            </div>
+            <span className="flex h-10 shrink-0 items-center gap-2 rounded-xl bg-[#F7C928] px-3 text-[10px] font-extrabold text-[#800020] transition-transform group-hover:translate-x-1 sm:h-12 sm:px-5 sm:text-xs">
+              CREATE KIT
+              <ArrowUpRight size={16} />
+            </span>
+          </Link>
           <div className="grid gap-3.5 md:grid-cols-2 md:gap-5">
             {kits.map((kit) => {
               const hasOffer =
-                typeof kit.mrp === "number" &&
-                kit.mrp > kit.price;
+                kit.id === "special-kit" ||
+                (typeof kit.mrp === "number" && kit.mrp > kit.price);
 
               const discountAmount = hasOffer
                 ? kit.mrp! - kit.price

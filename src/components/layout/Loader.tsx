@@ -1,11 +1,10 @@
-﻿"use client";
+"use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 import Image from "next/image";
 import gsap from "gsap";
 
-const SESSION_KEY = "rmm_loader_unused";
 
 function unlockScroll() {
   document.documentElement.style.overflow = "";

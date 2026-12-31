@@ -314,7 +314,7 @@ export default function DeveloperPage() {
       >
         <div className="flex flex-col items-center gap-2.5">
           <div className="border border-[#F7C928] bg-[#FAF7EF] p-1">
-            <img
+            <Image
               src={NOOR_STAMP_SRC}
               alt="Al Noor Technologies stamp"
               className="sotd-preloader-word block h-14 w-14 object-contain sm:h-16 sm:w-16"
@@ -435,7 +435,7 @@ export default function DeveloperPage() {
                     className="relative w-full will-change-transform [transform-style:preserve-3d]"
                   >
                     <div className="relative [backface-visibility:hidden]">
-                      <img
+                      <Image
                         src="/Noor/1.png"
                         alt="Al Noor Technologies ID card front"
                         className="block h-auto w-full"
@@ -447,7 +447,7 @@ export default function DeveloperPage() {
                       />
                     </div>
                     <div className="absolute inset-0 bg-[#FAF7EF] [backface-visibility:hidden] [transform:rotateY(180deg)]">
-                      <img
+                      <Image
                         src="/Noor/2.png"
                         alt="Al Noor Technologies ID card back"
                         className="h-full w-full object-fill"
@@ -489,7 +489,7 @@ export default function DeveloperPage() {
               >
                 Al <span className="font-serif font-normal italic">Noor.</span>
               </h2>
-              <img
+              <Image
                 src={NOOR_STAMP_SRC}
                 alt="Al Noor Technologies official stamp"
                 className="h-9 w-9 shrink-0 object-contain"
@@ -725,7 +725,7 @@ export default function DeveloperPage() {
               className="group relative flex flex-col justify-between gap-4 border-2 border-[#20211f] bg-[#FAF7EF] p-4 shadow-[5px_5px_0px_#800020] transition-all duration-200 hover:-translate-y-0.5 hover:border-[#800020] hover:bg-[#800020] hover:text-[#FAF7EF] hover:shadow-[5px_5px_0px_#F7C928] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#800020] sm:flex-row sm:items-center sm:p-5"
             >
               <div className="flex min-w-0 items-center gap-3.5">
-                <img
+                <Image
                   src="/images/logo.png"
                   alt="Rashid Mega Mart logo"
                   className="h-11 w-11 shrink-0 border border-[#F7C928] bg-[#FAF7EF] p-0.5 object-contain"

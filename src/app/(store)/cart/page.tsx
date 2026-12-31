@@ -84,8 +84,8 @@ export default function CartPage() {
   }
 
   return (
-    <section className="min-h-screen bg-[#FAF7EF] px-4 pb-28 pt-6 text-[#202124] sm:px-6 sm:pb-16 lg:px-8">
-      <div className="mx-auto max-w-5xl space-y-5">
+    <section className="min-h-screen bg-[#FAF7EF] px-3 pb-24 pt-3 text-[#202124] sm:px-5 sm:pb-12 lg:px-8">
+      <div className="mx-auto max-w-5xl space-y-3">
         <div className="flex items-baseline justify-between gap-4">
           <h1 className="text-2xl font-black tracking-tight sm:text-3xl">
             Your Cart
@@ -139,18 +139,18 @@ export default function CartPage() {
             </Link>
           </div>
         ) : (
-          <div className="grid gap-6 lg:grid-cols-12">
-            <div className="space-y-3 lg:col-span-7">
+          <div className="grid gap-3 lg:grid-cols-12">
+            <div className="space-y-2 lg:col-span-7">
               {normalizedItems.map(({ kitId, kit, quantity }) => {
                 const isOpen = !!openKeys[kitId];
 
                 return (
                   <article
                     key={kitId}
-                    className="rounded-2xl border border-[#E5DEC9] bg-white p-4"
+                    className="rounded-xl border border-[#E5DEC9] bg-white p-3"
                   >
-                    <div className="flex gap-3.5">
-                      <div className="relative h-16 w-16 shrink-0 overflow-hidden rounded-xl border border-[#EFE9D8] bg-[#FAF7EF]">
+                    <div className="flex gap-2.5">
+                      <div className="relative h-14 w-14 shrink-0 overflow-hidden rounded-xl border border-[#EFE9D8] bg-[#FAF7EF]">
                         <Image
                           src="/images/Rashid Mega Mart Grocery Bag.png"
                           alt={kit.name}
@@ -185,7 +185,7 @@ export default function CartPage() {
                           ₹{(kit.price * quantity).toLocaleString("en-IN")}
                         </p>
 
-                        <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
+                        <div className="mt-2 flex flex-wrap items-center justify-between gap-2">
                           <div className="inline-flex items-center rounded-xl border border-[#DCD4C0] bg-[#FAF7EF]">
                             <button
                               type="button"
@@ -195,7 +195,7 @@ export default function CartPage() {
                                   : updateQuantity(kitId, quantity - 1)
                               }
                               aria-label={`Decrease ${kit.name} quantity`}
-                              className="flex h-9 w-9 items-center justify-center text-[#202124]"
+                              className="flex h-8 w-8 items-center justify-center text-[#202124]"
                             >
                               <Minus size={14} />
                             </button>
@@ -213,7 +213,7 @@ export default function CartPage() {
                                 updateQuantity(kitId, quantity + 1)
                               }
                               aria-label={`Increase ${kit.name} quantity`}
-                              className="flex h-9 w-9 items-center justify-center text-[#202124]"
+                              className="flex h-8 w-8 items-center justify-center text-[#202124]"
                             >
                               <Plus size={14} />
                             </button>
@@ -226,7 +226,7 @@ export default function CartPage() {
                               aria-expanded={isOpen}
                               className="inline-flex items-center gap-1 text-xs font-semibold text-[#168447] hover:text-[#106B38]"
                             >
-                              What's inside ({kit.items.length})
+                              What&apos;s inside ({kit.items.length})
                               {isOpen ? (
                                 <ChevronUp size={14} />
                               ) : (
@@ -239,7 +239,7 @@ export default function CartPage() {
                     </div>
 
                     {isOpen && (
-                      <ul className="mt-3 grid grid-cols-1 gap-1.5 border-t border-[#EFE9D8] pt-3 text-xs text-[#55534D] sm:grid-cols-2">
+                      <ul className="mt-2 grid grid-cols-1 gap-1 border-t border-[#EFE9D8] pt-3 text-xs text-[#55534D] sm:grid-cols-2">
                         {kit.items.map((entry) => (
                           <li
                             key={`${kitId}-${entry.name}-${entry.quantity}`}
@@ -259,12 +259,12 @@ export default function CartPage() {
             </div>
 
             <aside className="lg:col-span-5">
-              <div className="rounded-2xl border border-[#E5DEC9] bg-white p-5">
+              <div className="rounded-xl border border-[#E5DEC9] bg-white p-4">
                 <h2 className="text-lg font-bold text-[#202124]">
                   Order Summary
                 </h2>
 
-                <div className="mt-4 flex items-center justify-between border-t border-[#EFE9D8] pt-4 text-sm">
+                <div className="mt-3 flex items-center justify-between border-t border-[#EFE9D8] pt-4 text-sm">
                   <span className="text-[#686868]">
                     Subtotal ({itemCount} {itemCount === 1 ? "kit" : "kits"})
                   </span>
@@ -276,12 +276,12 @@ export default function CartPage() {
 
                 <Link
                   href="/checkout"
-                  className="mt-5 flex min-h-12 w-full items-center justify-center rounded-xl bg-[#168447] px-5 text-sm font-bold text-white transition hover:bg-[#106B38]"
+                  className="mt-3 flex min-h-11 w-full items-center justify-center rounded-xl bg-[#168447] px-5 text-sm font-bold text-white transition hover:bg-[#106B38]"
                 >
                   Proceed to Checkout
                 </Link>
 
-                <p className="mt-4 text-xs leading-5 text-[#686868]">
+                <p className="mt-2 text-xs leading-4 text-[#686868]">
                   Free delivery up to 5 KM · COD / UPI on delivery · Owner
                   confirms on WhatsApp.
                 </p>
@@ -291,8 +291,78 @@ export default function CartPage() {
         )}
       </div>
 
+      <section className="mx-auto mt-5 w-full max-w-5xl overflow-hidden pb-3">
+        <div className="mb-3 flex items-end justify-between gap-3">
+          <div>
+            <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-[#168447]">
+              More for your home
+            </p>
+            <h2 className="mt-1 text-lg font-black tracking-tight text-[#202124] sm:text-xl">
+              You May Also Like
+            </h2>
+          </div>
+          <Link
+            href="/kits"
+            className="shrink-0 text-xs font-bold text-[#800020] hover:underline"
+          >
+            View all kits →
+          </Link>
+        </div>
+
+        <div className="flex snap-x snap-mandatory gap-3 overflow-x-auto overflow-y-hidden pb-3 touch-pan-x overscroll-x-contain scroll-smooth [scrollbar-width:thin]">
+          {groceryKits.map((kit) => (
+            <Link
+              key={kit.id}
+              href={`/kits/${kit.slug}`}
+              className="group w-[158px] shrink-0 snap-start overflow-hidden rounded-xl border border-[#E5DEC9] bg-white transition-all duration-200 hover:-translate-y-1 hover:border-[#800020]/30 hover:shadow-md sm:w-[190px]"
+            >
+              <div className="relative flex h-28 items-center justify-center overflow-hidden bg-[#FAF7EF] p-3">
+                <Image
+                  src="/images/Rashid Mega Mart Grocery Bag.png"
+                  alt={kit.name}
+                  fill
+                  sizes="190px"
+                  className="object-contain p-2 transition-transform duration-300 group-hover:scale-105"
+                />
+              </div>
+
+              <div className="p-3">
+                <h3 className="line-clamp-2 min-h-9 text-xs font-bold leading-4 text-[#202124]">
+                  {kit.name}
+                </h3>
+
+                <div className="mt-2 flex flex-wrap items-baseline gap-1.5">
+                  <span className="text-sm font-black text-[#800020]">
+                    ₹{kit.price.toLocaleString("en-IN")}
+                  </span>
+
+                  {typeof kit.mrp === "number" && kit.mrp > kit.price && (
+                    <span className="text-[10px] font-medium text-[#8A877F] line-through">
+                      ₹{kit.mrp.toLocaleString("en-IN")}
+                    </span>
+                  )}
+                </div>
+
+                {typeof kit.mrp === "number" && kit.mrp > kit.price && (
+                  <p className="mt-1 inline-flex rounded-md bg-[#168447]/10 px-1.5 py-1 text-[10px] font-extrabold text-[#168447]">
+                    You Save ₹{(kit.mrp - kit.price).toLocaleString("en-IN")}
+                  </p>
+                )}
+
+                <p className="mt-1 text-[10px] font-medium text-[#686868]">
+                  {kit.items.length} items
+                </p>
+
+                <span className="mt-3 flex min-h-8 items-center justify-center rounded-lg bg-[#800020] px-2 text-[11px] font-bold text-white transition group-hover:bg-[#650019]">
+                  Explore Kit
+                </span>
+              </div>
+            </Link>
+          ))}
+        </div>
+      </section>
       {normalizedItems.length > 0 && (
-        <div className="fixed inset-x-0 bottom-0 z-40 border-t border-[#E5DEC9] bg-[#FAF7EF]/95 px-4 py-3 backdrop-blur md:hidden">
+        <div className="fixed inset-x-0 bottom-0 z-40 border-t border-[#E5DEC9] bg-[#FAF7EF]/95 px-3 py-2 backdrop-blur md:hidden">
           <div className="mx-auto flex max-w-5xl items-center justify-between gap-3">
             <div>
               <p className="text-[11px] font-medium text-[#686868]">

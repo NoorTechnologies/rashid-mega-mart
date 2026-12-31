@@ -14,7 +14,7 @@ const formatPrice = (price: number) =>
   `₹${price.toLocaleString("en-IN")}`;
 
 export default function CheckoutPage() {
-  const { items, hydrated, subtotal } = useCart();
+  const { items, hydrated } = useCart();
 
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");

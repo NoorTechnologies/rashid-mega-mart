@@ -2,7 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import {
-  ArrowLeft,
+  ArrowLeft, ChevronDown,
   ArrowUpRight,
   Check,
   Package,
@@ -12,6 +12,17 @@ import {
 
 import { groceryKits } from "@/data/kits";
 import KitQuickAddButton from "@/components/kits/KitQuickAddButton";
+import PricedKitCustomizer from "@/components/kits/PricedKitCustomizer";
+import BulletRiceFamilyKitCustomizer from "@/components/kits/BulletRiceFamilyKitCustomizer";
+import Kit1100Customizer from "@/components/kits/Kit1100Customizer";
+import Kit559Customizer from "@/components/kits/Kit559Customizer";
+import CompleteEssentialsKitCustomizer from "@/components/kits/CompleteEssentialsKitCustomizer";
+import PremiumFamilyKitCustomizer from "@/components/kits/PremiumFamilyKitCustomizer";
+import SpecialValueKitCustomizer from "@/components/kits/SpecialValueKitCustomizer";
+import KinkiRiceFamilyKitCustomizer from "@/components/kits/KinkiRiceFamilyKitCustomizer";
+import GrandFamily6270Customizer from "@/components/kits/GrandFamily6270Customizer";
+import HappyFamilyKitCustomizer from "@/components/kits/HappyFamilyKitCustomizer";
+import BookingClient from "@/components/BookingClient";
 
 export function generateStaticParams() {
   return groceryKits.map((kit) => ({ slug: kit.slug }));
@@ -190,42 +201,55 @@ export default async function KitDetailPage({ params }: PageProps) {
             </div>
 
             <div className="mt-5">
-              <div className="mb-3 flex items-end justify-between">
-                <div>
-                  <p className="text-[9px] font-extrabold tracking-[0.16em] text-[#800020]">
-                    INSIDE YOUR BAG
-                  </p>
-                  <h2 className="mt-0.5 text-[18px] font-extrabold tracking-tight">
-                    What's included<span className="text-[#800020]">.</span>
-                  </h2>
-                </div>
-                <span className="rounded-full bg-[#202124] px-3 py-1.5 text-[9px] font-bold text-white">
-                  {kit.items.length} PRODUCTS
-                </span>
-              </div>
-
-              <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-                {kit.items.map((item, index) => (
-                  <div
-                    key={`${item.name}-${index}`}
-                    className="kit-item flex min-h-[53px] items-center gap-2.5 rounded-xl border border-[#e9e2d6] bg-white/65 px-2.5 py-2"
-                  >
-                    <span className="kit-item-number flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-[#F7C928]/35 text-[10px] font-extrabold text-[#800020]">
-                      {String(index + 1).padStart(2, "0")}
-                    </span>
-
-                    <span className="min-w-0 flex-1 text-[11px] font-bold leading-snug text-[#202124]">
-                      {item.name}
-                    </span>
-
-                    <span className="shrink-0 rounded-md bg-[#168447]/10 px-2 py-1 text-[9px] font-extrabold text-[#168447]">
-                      {item.quantity}
-                    </span>
+              <details className="group overflow-hidden rounded-xl border border-[#e9e2d6] bg-white/65">
+                <summary className="flex cursor-pointer list-none items-center justify-between gap-3 px-3 py-3 [&::-webkit-details-marker]:hidden">
+                  <div className="min-w-0">
+                    <p className="text-[9px] font-extrabold tracking-[0.16em] text-[#800020]">
+                      INSIDE YOUR BAG
+                    </p>
+                    <h2 className="mt-0.5 text-[18px] font-extrabold tracking-tight">
+                      What&apos;s included<span className="text-[#800020]">.</span>
+                    </h2>
+                    <p className="mt-0.5 text-[10px] text-[#686868]">
+                      सामान की पूरी लिस्ट देखें
+                    </p>
                   </div>
-                ))}
-              </div>
-            </div>
 
+                  <div className="flex shrink-0 items-center gap-2">
+                    <span className="rounded-full bg-[#202124] px-3 py-1.5 text-[9px] font-bold text-white">
+                      {kit.items.length} PRODUCTS
+                    </span>
+                    <ChevronDown
+                      size={18}
+                      className="shrink-0 text-[#800020] transition-transform duration-300 group-open:rotate-180"
+                    />
+                  </div>
+                </summary>
+
+                <div className="border-t border-[#e9e2d6] p-2">
+                  <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+                    {kit.items.map((item, index) => (
+                      <div
+                        key={`${item.name}-${index}`}
+                        className="kit-item flex min-h-[53px] items-center gap-2.5 rounded-xl border border-[#e9e2d6] bg-white/65 px-2.5 py-2"
+                      >
+                        <span className="kit-item-number flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-[#F7C928]/35 text-[10px] font-extrabold text-[#800020]">
+                          {String(index + 1).padStart(2, "0")}
+                        </span>
+
+                        <span className="min-w-0 flex-1 text-[11px] font-bold leading-snug text-[#202124]">
+                          {item.name}
+                        </span>
+
+                        <span className="shrink-0 rounded-md bg-[#168447]/10 px-2 py-1 text-[9px] font-extrabold text-[#168447]">
+                          {item.quantity}
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              </details>
+            </div>
             <div className="mt-4 flex items-start gap-2 rounded-lg border border-[#168447]/20 bg-[#168447]/[0.06] px-3 py-2.5">
               <Check size={15} className="mt-0.5 shrink-0 text-[#168447]" />
               <p className="text-[10px] leading-relaxed text-[#444]">
@@ -235,10 +259,21 @@ export default async function KitDetailPage({ params }: PageProps) {
             </div>
 
             <div className="mt-4 transition-transform duration-300 hover:-translate-y-0.5">
-              <KitQuickAddButton kitId={kit.id} />
+              {kit.id === "kit-549" && <PricedKitCustomizer />}
+              {kit.id === "kit-5320" && <BulletRiceFamilyKitCustomizer />}
+              {kit.id === "budget-kit" && <Kit1100Customizer />}
+              {kit.id === "kit-559" && <Kit559Customizer />}
+          {kit.name === "Complete Essentials Grocery Kit" && <CompleteEssentialsKitCustomizer />}
+              {kit.id === "family-kit" && <HappyFamilyKitCustomizer />}
+              {kit.id === "premium-kit" && <PremiumFamilyKitCustomizer />}
+              {kit.id === "special-kit" && <SpecialValueKitCustomizer />}
+              {kit.id === "kit-4119" && <KinkiRiceFamilyKitCustomizer />}
+              {kit.id === "kit-6270" && <GrandFamily6270Customizer />}
+          <KitQuickAddButton kitId={kit.id} />
             </div>
 
-            <Link
+                        <BookingClient initialKitId={kit.id} compact />
+<Link
               href="/contact"
               className="mt-3 inline-flex items-center gap-1.5 text-[10px] font-bold text-[#800020] transition-colors hover:text-[#168447]"
             >
