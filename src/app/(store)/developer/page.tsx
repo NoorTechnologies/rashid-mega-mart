@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import Image from "next/image";
 import Link from "next/link";
@@ -726,8 +726,8 @@ export default function DeveloperPage() {
             >
               <div className="flex min-w-0 items-center gap-3.5">
                 <img
-                  src={NOOR_STAMP_SRC}
-                  alt="Rashid Mega Mart verified mark"
+                  src="/images/logo.png"
+                  alt="Rashid Mega Mart logo"
                   className="h-11 w-11 shrink-0 border border-[#F7C928] bg-[#FAF7EF] p-0.5 object-contain"
                 />
                 <div className="min-w-0">

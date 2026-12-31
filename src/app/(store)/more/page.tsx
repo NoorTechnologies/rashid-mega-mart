@@ -256,6 +256,69 @@ export default function MorePage() {
           </div>
         </section>
 
+        {/* Technology Partner */}
+        <section className="mt-7 overflow-hidden rounded-2xl border border-[#E9E2D5] bg-white">
+          <div className="grid h-1 grid-cols-4">
+            <span className="bg-[#800020]" />
+            <span className="bg-[#F7C928]" />
+            <span className="bg-[#168447]" />
+            <span className="bg-[#159A9C]" />
+          </div>
+
+          <div className="p-4 sm:p-6">
+            <div className="flex flex-wrap items-center gap-3">
+              <Image
+                src="/images/logo.png"
+                alt="Rashid Mega Mart"
+                width={48}
+                height={48}
+                className="size-11 rounded-lg object-contain"
+              />
+              <span className="h-8 w-px bg-[#E9E2D5]" />
+              <Image
+                src="/Noor/Stamp.png"
+                alt="Al Noor Technologies"
+                width={48}
+                height={48}
+                className="size-11 object-contain"
+              />
+              <div className="min-w-0">
+                <p className="text-[10px] font-extrabold uppercase tracking-[0.16em] text-[#168447]">
+                  Technology Partner
+                </p>
+                <h2 className="text-lg font-black tracking-tight text-[#202124] sm:text-xl">
+                  Al Noor Technologies
+                </h2>
+              </div>
+            </div>
+
+            <p className="mt-3 max-w-2xl text-[13px] leading-6 text-[#686868]">
+              The technology and creative team behind the Rashid Mega Mart digital experience.
+              Focused on modern web development, thoughtful UI/UX, responsive interfaces
+              and practical digital solutions.
+            </p>
+
+            <div className="mt-3 flex flex-wrap gap-2">
+              {["Design & UI/UX", "Web Development", "Digital Experiences"].map((item) => (
+                <span
+                  key={item}
+                  className="rounded-full border border-[#E9E2D5] bg-[#FAF7EF] px-3 py-1.5 text-[10px] font-bold text-[#55534D]"
+                >
+                  {item}
+                </span>
+              ))}
+            </div>
+
+            <Link
+              href="/developer"
+              className="group mt-4 inline-flex min-h-10 items-center gap-2 rounded-xl bg-[#800020] px-4 text-xs font-extrabold text-white shadow-[0_3px_0_#4A0012] transition hover:-translate-y-0.5 hover:bg-[#650019] active:translate-y-0"
+            >
+              Discover the Developers
+              <ArrowUpRight size={15} className="transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+            </Link>
+          </div>
+        </section>
+
         {/* WhatsApp support */}
         <section className="mt-7 overflow-hidden rounded-2xl bg-[#800020] p-5 text-white sm:p-6">
           <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
@@ -321,7 +384,7 @@ export default function MorePage() {
             Rashid Mega Mart · Rewa, Madhya Pradesh
           </p>
           <p className="mt-1.5 text-[11px] text-[#969084]">
-            Created with heart by Noor Technologies
+            Designed & Developed by Al Noor Technologies
           </p>
         </footer>
 

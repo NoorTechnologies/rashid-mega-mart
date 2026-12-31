@@ -18,7 +18,7 @@ export const groceryKits: GroceryKit[] = [
   {
     id: "kit-549",
     slug: "kit-549",
-    name: "Rashid Mega Mart 549 Kit",
+    name: "Mini Daily Needs Kit",
     price: 549,
     mrp: 569,
     savings: 20,
@@ -43,7 +43,7 @@ export const groceryKits: GroceryKit[] = [
   {
     id: "kit-559",
     slug: "kit-559",
-    name: "Rashid Mega Mart 559 Kit",
+    name: "Everyday Essentials Kit",
     price: 559,
     mrp: 635,
     savings: 76,
@@ -61,7 +61,7 @@ export const groceryKits: GroceryKit[] = [
   {
     id: "kit-8099",
     slug: "kit-8099",
-    name: "Rashid Mega Mart 8099 Mega Family Kit",
+    name: "Mega Family Grocery Kit",
     price: 8099,
     mrp: 9318,
     savings: 1219,
@@ -86,7 +86,7 @@ export const groceryKits: GroceryKit[] = [
   {
     id: "budget-kit",
     slug: "budget-kit",
-    name: "Budget Grocery Kit",
+    name: "Smart Saver Grocery Kit",
     price: 1100,
     description: "Everyday grocery essentials for your home.",
     items: [
@@ -108,7 +108,7 @@ export const groceryKits: GroceryKit[] = [
   {
     id: "family-kit",
     slug: "family-kit",
-    name: "Family Grocery Kit",
+    name: "Happy Family Grocery Kit",
     price: 1175,
     description: "A convenient collection of household grocery essentials.",
     items: [
@@ -130,7 +130,7 @@ export const groceryKits: GroceryKit[] = [
   {
     id: "kit-1599",
     slug: "kit-1599",
-    name: "Essential Kit 1599",
+    name: "Complete Essentials Grocery Kit",
     price: 1599,
     description: "Compact dry staples, spices, and daily care kit from handwritten note (verify duplicate chilli entry with owner).",
     items: [
@@ -162,7 +162,7 @@ export const groceryKits: GroceryKit[] = [
   {
     id: "premium-kit",
     slug: "premium-kit",
-    name: "Premium Grocery Kit",
+    name: "Premium Family Grocery Kit",
     price: 2149,
     description: "A generous collection of daily groceries, kitchen essentials and household needs for your family.",
     items: [
@@ -196,7 +196,7 @@ export const groceryKits: GroceryKit[] = [
   {
     id: "special-kit",
     slug: "special-kit",
-    name: "Special Grocery Kit",
+    name: "Special Value Grocery Kit",
     price: 3099,
     description: "A complete grocery and household essentials package for your home.",
     items: [
@@ -228,7 +228,7 @@ export const groceryKits: GroceryKit[] = [
   {
     id: "kit-4119",
     slug: "kit-4119",
-    name: "Kinki Rice Kit 4119",
+    name: "Kinki Rice Family Kit",
     price: 4119,
     description: "Monthly bag kit featuring 26 KG Kinki rice, Do Phal oil, atta, spices, and household essentials.",
     items: [
@@ -264,7 +264,7 @@ export const groceryKits: GroceryKit[] = [
   {
     id: "kit-5320",
     slug: "kit-5320",
-    name: "Bullet Rice Kit 5320",
+    name: "Bullet Rice Family Kit",
     price: 5320,
     description: "Family sack kit with 26 KG Bullet rice, Do Phal oil, 500 GM desi ghee, spices, and cleaning packs.",
     items: [
@@ -300,7 +300,7 @@ export const groceryKits: GroceryKit[] = [
   {
     id: "kit-6270",
     slug: "kit-6270",
-    name: "Grand Provision Kit 6270",
+    name: "Grand Family Provision Kit",
     price: 6270,
     description: "Heavy household kit with 26 KG Bullet rice, 5 KG dal, dry fruits, ghee, tea, and home care items.",
     items: [

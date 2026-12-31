@@ -1,4 +1,3 @@
-
 import KitQuickAddButton from "@/components/kits/KitQuickAddButton";
 import Image from "next/image";
 import Link from "next/link";
@@ -22,6 +21,9 @@ const kits = [...groceryKits]
     ...presentation[index % presentation.length],
   }));
 
+const formatPrice = (price: number) =>
+  `₹${price.toLocaleString("en-IN")}`;
+
 export default function KitsPage() {
   return (
     <main className="min-h-screen bg-[#FAF7EF] text-[#202124]">
@@ -30,8 +32,6 @@ export default function KitsPage() {
         className="scroll-mt-20 bg-[#F5F0E6] py-7 sm:py-12"
       >
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-
-          {/* COLLECTION HEADER */}
           <div className="mb-5 flex items-end justify-between gap-3 sm:mb-7">
             <div>
               <p className="mb-1.5 text-[9px] font-extrabold uppercase tracking-[0.22em] text-[#168447] sm:text-[10px]">
@@ -62,15 +62,19 @@ export default function KitsPage() {
             </div>
           </div>
 
-          {/* KIT GRID */}
           <div className="grid gap-3.5 md:grid-cols-2 md:gap-5">
             {kits.map((kit) => {
-              // kit.price is the actual existing selling price.
-              const discountedPrice = kit.price;
+              const hasOffer =
+                typeof kit.mrp === "number" &&
+                kit.mrp > kit.price;
 
-              // Calculate the original price before a 10% discount.
-              const originalPrice = Math.round(discountedPrice / 0.9);
-              const discountAmount = originalPrice - discountedPrice;
+              const discountAmount = hasOffer
+                ? kit.mrp! - kit.price
+                : 0;
+
+              const discountPercent = hasOffer
+                ? Math.round((discountAmount / kit.mrp!) * 100)
+                : 0;
 
               const previewItems = kit.items
                 .slice(0, 3)
@@ -81,7 +85,7 @@ export default function KitsPage() {
                 <article
                   key={kit.id}
                   className="
-                    group grid grid-cols-[128px_minmax(0,1fr)]
+                    group block
                     overflow-hidden rounded-[19px]
                     border border-[#DED8CD]
                     bg-[#FFFEFB]
@@ -95,36 +99,30 @@ export default function KitsPage() {
                     sm:grid-cols-1 sm:rounded-[22px]
                   "
                 >
-                  {/* IMAGE AREA */}
-                  <div
-                    className={`
-                      relative flex min-h-[184px] items-center justify-center
+                  <Link
+                    href={`/kits/${kit.slug}`}
+                    aria-label={`View ${kit.name} details`}
+                    className="grid grid-cols-[128px_minmax(0,1fr)] sm:grid-cols-1"
+                  >
+                    <div
+                      className={`
+                        relative flex min-h-[184px] items-center justify-center
                       overflow-hidden bg-gradient-to-br ${kit.accent}
                       sm:h-[178px] sm:min-h-0
                     `}
                   >
-                    {/* GLASS OFFER LABEL */}
-                    <span
-                      className="
-                        absolute left-2.5 top-2.5 z-10
-                        rounded-full border border-white/75
-                        bg-white/65 px-2.5 py-1.5
-                        text-[8px] font-black tracking-[0.1em]
-                        text-[#800020]
-                        shadow-[0_2px_8px_rgba(32,33,36,0.05)]
-                        backdrop-blur-xl
-                        sm:left-4 sm:top-4 sm:px-3.5
-                        sm:py-2 sm:text-[10px]
-                      "
-                    >
-                      10% OFF
-                    </span>
+                    {hasOffer && (
+                      <span className="absolute left-2.5 top-2.5 z-10 rounded-full border border-white/75 bg-white/80 px-2.5 py-1.5 text-[8px] font-black tracking-[0.1em] text-[#800020] shadow-sm backdrop-blur-xl sm:left-4 sm:top-4 sm:px-3.5 sm:py-2 sm:text-[10px]">
+                        {discountPercent}% OFF
+                      </span>
+                    )}
 
                     <Image
-                      src="/images/Rashid%20Mega%20Mart%20Grocery%20Bag.png"
-                      alt="Rashid Mega Mart grocery kit bag"
+                      src="/hero.png"
+                      alt={`${kit.name} - Rashid Mega Mart grocery bag`}
                       width={180}
                       height={180}
+                      sizes="(max-width: 639px) 122px, 148px"
                       className="
                         h-[122px] w-[122px] object-contain
                         drop-shadow-[0_8px_10px_rgba(32,33,36,0.12)]
@@ -140,7 +138,6 @@ export default function KitsPage() {
                     </span>
                   </div>
 
-                  {/* KIT INFORMATION */}
                   <div className="flex min-w-0 flex-col p-3.5 sm:p-5">
                     <p className="mb-1.5 text-[8px] font-extrabold tracking-[0.12em] text-[#168447] sm:mb-2 sm:text-[9px] sm:tracking-[0.16em]">
                       GROCERY KIT {kit.number} · {kit.items.length} ITEMS
@@ -154,48 +151,44 @@ export default function KitsPage() {
                       {kit.description}
                     </p>
 
-                    {/* DISCOUNT + PRICE */}
                     <div className="mt-auto pt-3 sm:pt-4">
-                      <div className="mb-1.5 flex flex-wrap items-center gap-2">
-                        <span
-                          className="
-                            rounded-full border border-[#168447]/15
-                            bg-[#168447]/[0.07] px-2 py-1
-                            text-[8px] font-extrabold tracking-wider
-                            text-[#168447]
-                          "
-                        >
-                          10% OFF
-                        </span>
+                      {hasOffer && (
+                        <div className="mb-1.5 flex flex-wrap items-center gap-2">
+                          <span className="rounded-full border border-[#168447]/15 bg-[#168447]/[0.07] px-2 py-1 text-[8px] font-extrabold tracking-wider text-[#168447]">
+                            {discountPercent}% OFF
+                          </span>
 
-                        <span className="text-[9px] font-semibold text-[#168447]">
-                          Save ₹{discountAmount.toLocaleString("en-IN")}
-                        </span>
-                      </div>
+                          <span className="text-[9px] font-semibold text-[#168447]">
+                            Save {formatPrice(discountAmount)}
+                          </span>
+                        </div>
+                      )}
 
                       <div className="flex flex-wrap items-baseline gap-2">
-                        <span className="text-[11px] font-medium text-[#99938A] line-through sm:text-sm">
-                          ₹{originalPrice.toLocaleString("en-IN")}
-                        </span>
+                        {hasOffer && (
+                          <span className="text-[11px] font-medium text-[#99938A] line-through sm:text-sm">
+                            {formatPrice(kit.mrp!)}
+                          </span>
+                        )}
 
                         <span className="text-[22px] font-extrabold leading-none tracking-[-0.065em] text-[#800020] sm:text-[28px]">
-                          ₹{discountedPrice.toLocaleString("en-IN")}
+                          {formatPrice(kit.price)}
                         </span>
                       </div>
 
                       <p className="mt-1 text-[8px] font-semibold uppercase tracking-[0.12em] text-[#969087]">
-                        Special selling price
+                        {hasOffer ? "Special selling price" : "Selling price"}
                       </p>
                     </div>
 
-                    {/* ITEM PREVIEW */}
                     <p className="mt-3 hidden truncate border-t border-[#EEE9E0] pt-3 text-[10px] font-medium text-[#77716A] sm:block">
                       {previewItems}
                     </p>
                   </div>
 
-                  {/* ACTION BUTTONS */}
-                  <div className="col-span-2 grid grid-cols-2 gap-2 border-t border-[#EEE9E0] bg-[#FFFEFB] p-2.5 sm:px-5 sm:pb-5 sm:pt-3.5">
+                  </Link>
+
+                  <div className="grid grid-cols-2 gap-2 border-t border-[#EEE9E0] bg-[#FFFEFB] p-2.5 sm:px-5 sm:pb-5 sm:pt-3.5">
                     <KitQuickAddButton kitId={kit.id} />
 
                     <Link

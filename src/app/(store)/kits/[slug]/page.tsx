@@ -1,4 +1,3 @@
-
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -22,6 +21,9 @@ type PageProps = {
   params: Promise<{ slug: string }>;
 };
 
+const formatPrice = (price: number) =>
+  `₹${price.toLocaleString("en-IN")}`;
+
 export default async function KitDetailPage({ params }: PageProps) {
   const { slug } = await params;
   const kit = groceryKits.find((item) => item.slug === slug);
@@ -29,8 +31,19 @@ export default async function KitDetailPage({ params }: PageProps) {
   if (!kit) notFound();
 
   const sellingPrice = kit.price;
-  const originalPrice = Math.round(sellingPrice / 0.9);
-  const savings = originalPrice - sellingPrice;
+  const mrp = kit.mrp;
+  const hasOffer =
+    typeof mrp === "number" && mrp > sellingPrice;
+
+  const savings =
+    typeof mrp === "number" && mrp > sellingPrice
+      ? mrp - sellingPrice
+      : 0;
+
+  const discountPercent =
+    typeof mrp === "number" && mrp > sellingPrice
+      ? Math.round((savings / mrp) * 100)
+      : 0;
 
   return (
     <main className="min-h-screen overflow-hidden bg-[#FAF7EF] text-[#202124]">
@@ -82,25 +95,27 @@ export default async function KitDetailPage({ params }: PageProps) {
         </Link>
 
         <div className="grid gap-5 lg:grid-cols-[1fr_0.95fr] lg:gap-8">
-          {/* LEFT */}
           <section className="kit-reveal">
             <div className="relative flex min-h-[285px] items-center justify-center overflow-hidden rounded-2xl border border-[#800020]/10 bg-gradient-to-br from-[#F4ECE0] via-[#F7C928]/10 to-[#E6D7C3] p-5 sm:min-h-[390px]">
               <div className="absolute left-4 top-4 z-20 rounded-full bg-[#800020] px-3 py-1.5 text-[9px] font-bold tracking-[0.14em] text-white">
                 RASHID MEGA MART
               </div>
 
+              {hasOffer && (
+                <span className="absolute bottom-4 right-4 z-20 rounded-full bg-[#F7C928] px-3 py-1.5 text-[10px] font-extrabold text-[#202124]">
+                  {discountPercent}% OFF
+                </span>
+              )}
+
               <Image
-                src="/images/Rashid%20Mega%20Mart%20Grocery%20Bag.png"
+                src="/hero.png"
                 alt={`${kit.name} grocery kit`}
                 width={500}
                 height={520}
                 priority
+                sizes="(max-width: 639px) 90vw, 500px"
                 className="kit-image-reveal relative z-10 h-auto max-h-[265px] w-full max-w-[310px] object-contain drop-shadow-[0_15px_18px_rgba(32,33,36,0.15)] transition-transform duration-700 hover:scale-105 sm:max-h-[340px]"
               />
-
-              <span className="absolute bottom-4 right-4 rounded-full bg-[#F7C928] px-3 py-1.5 text-[10px] font-extrabold text-[#202124]">
-                10% OFF
-              </span>
             </div>
 
             <div className="mt-3 grid grid-cols-3 overflow-hidden rounded-xl border border-[#e7dfd2] bg-white/70">
@@ -122,15 +137,16 @@ export default async function KitDetailPage({ params }: PageProps) {
             </div>
           </section>
 
-          {/* RIGHT */}
           <section className="kit-reveal" style={{ animationDelay: "100ms" }}>
             <div className="mb-2 flex items-center gap-2">
               <span className="rounded-md bg-[#168447] px-2.5 py-1 text-[9px] font-bold tracking-wider text-white">
                 GROCERY KIT
               </span>
-              <span className="rounded-md bg-[#F7C928] px-2.5 py-1 text-[9px] font-extrabold text-[#202124]">
-                SAVE 10%
-              </span>
+              {hasOffer && (
+                <span className="rounded-md bg-[#F7C928] px-2.5 py-1 text-[9px] font-extrabold text-[#202124]">
+                  SAVE {discountPercent}%
+                </span>
+              )}
             </div>
 
             <h1 className="text-[29px] font-extrabold leading-[1.08] tracking-[-0.045em] sm:text-[39px]">
@@ -141,33 +157,38 @@ export default async function KitDetailPage({ params }: PageProps) {
               {kit.description}
             </p>
 
-            {/* PRICE */}
             <div className="relative mt-4 overflow-hidden rounded-xl border border-[#800020]/15 bg-white px-4 py-3">
               <div className="absolute right-0 top-0 h-full w-1 bg-[#F7C928]" />
-              <div className="flex items-center justify-between gap-3">
+              <div className="flex flex-wrap items-center justify-between gap-3">
                 <div>
                   <p className="mb-0.5 text-[9px] font-bold tracking-[0.12em] text-[#686868]">
-                    SPECIAL KIT PRICE
+                    {hasOffer ? "SPECIAL KIT PRICE" : "KIT PRICE"}
                   </p>
                   <div className="flex flex-wrap items-baseline gap-2">
                     <span className="text-[30px] font-extrabold tracking-tight text-[#800020]">
-                      ₹{sellingPrice.toLocaleString("en-IN")}
+                      {formatPrice(sellingPrice)}
                     </span>
-                    <span className="text-[12px] text-[#999] line-through">
-                      ₹{originalPrice.toLocaleString("en-IN")}
-                    </span>
+                    {hasOffer && (
+                      <span className="text-[12px] text-[#999] line-through">
+                        {formatPrice(kit.mrp!)}
+                      </span>
+                    )}
                   </div>
                 </div>
-                <div className="rounded-lg bg-[#168447]/10 px-3 py-2 text-right">
-                  <p className="text-[9px] font-bold text-[#168447]">YOU SAVE</p>
-                  <p className="text-[15px] font-extrabold text-[#168447]">
-                    ₹{savings.toLocaleString("en-IN")}
-                  </p>
-                </div>
+
+                {hasOffer && (
+                  <div className="rounded-lg bg-[#168447]/10 px-3 py-2 text-right">
+                    <p className="text-[9px] font-bold text-[#168447]">
+                      YOU SAVE
+                    </p>
+                    <p className="text-[15px] font-extrabold text-[#168447]">
+                      {formatPrice(savings)}
+                    </p>
+                  </div>
+                )}
               </div>
             </div>
 
-            {/* ATTRACTIVE ITEM CATALOGUE */}
             <div className="mt-5">
               <div className="mb-3 flex items-end justify-between">
                 <div>
@@ -188,7 +209,6 @@ export default async function KitDetailPage({ params }: PageProps) {
                   <div
                     key={`${item.name}-${index}`}
                     className="kit-item flex min-h-[53px] items-center gap-2.5 rounded-xl border border-[#e9e2d6] bg-white/65 px-2.5 py-2"
-                    style={{ animationDelay: `${index * 45}ms` }}
                   >
                     <span className="kit-item-number flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-[#F7C928]/35 text-[10px] font-extrabold text-[#800020]">
                       {String(index + 1).padStart(2, "0")}
@@ -206,7 +226,6 @@ export default async function KitDetailPage({ params }: PageProps) {
               </div>
             </div>
 
-            {/* DELIVERY */}
             <div className="mt-4 flex items-start gap-2 rounded-lg border border-[#168447]/20 bg-[#168447]/[0.06] px-3 py-2.5">
               <Check size={15} className="mt-0.5 shrink-0 text-[#168447]" />
               <p className="text-[10px] leading-relaxed text-[#444]">

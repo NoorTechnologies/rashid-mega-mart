@@ -39,13 +39,12 @@ export default function Navbar({ kits = [] }: { kits?: KitItem[] }) {
   const [moreOpen, setMoreOpen] = useState(false);
   const [query, setQuery] = useState("");
   const [scrolled, setScrolled] = useState(false);
+  const [navVisible, setNavVisible] = useState(true);
 
   const overlayRef = useRef<HTMLDivElement>(null);
   const panelRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
-  const moreRef = useRef<HTMLDivElement>(null);
-
-  // Saari kits dikhao (no slice limit)
+// Saari kits dikhao (no slice limit)
   const filteredKits = useMemo(() => {
     const q = query.trim().toLowerCase();
     if (!q) return kits;
@@ -58,13 +57,35 @@ export default function Navbar({ kits = [] }: { kits?: KitItem[] }) {
     );
   }, [kits, query]);
 
-  // Fixed navbar scroll state — upar hi rahega, scroll pe thoda solid glass
-  useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 10);
-    onScroll();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
-  }, []);
+  // Hide navbar while scrolling down; reveal while scrolling up.
+useEffect(() => {
+  let lastScrollY = window.scrollY;
+
+  const onScroll = () => {
+    const currentScrollY = window.scrollY;
+    const difference = currentScrollY - lastScrollY;
+
+    setScrolled(currentScrollY > 10);
+
+    if (currentScrollY <= 20) {
+      setNavVisible(true);
+      lastScrollY = currentScrollY;
+      return;
+    }
+
+    if (difference > 1) {
+      setNavVisible(false);
+      lastScrollY = currentScrollY;
+    } else if (difference < -1) {
+      setNavVisible(true);
+      lastScrollY = currentScrollY;
+    }
+  };
+
+  onScroll();
+  window.addEventListener("scroll", onScroll, { passive: true });
+  return () => window.removeEventListener("scroll", onScroll);
+}, []);
 
   // Keyboard shortcuts: Cmd/Ctrl+K and Escape
   useEffect(() => {
@@ -125,18 +146,6 @@ export default function Navbar({ kits = [] }: { kits?: KitItem[] }) {
     };
   }, [searchOpen]);
 
-  // Close More popover on outside click
-  useEffect(() => {
-    if (!moreOpen) return;
-    const onDocClick = (e: MouseEvent) => {
-      if (moreRef.current && !moreRef.current.contains(e.target as Node)) {
-        setMoreOpen(false);
-      }
-    };
-    document.addEventListener("mousedown", onDocClick);
-    return () => document.removeEventListener("mousedown", onDocClick);
-  }, [moreOpen]);
-
   const handleSearchSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     const trimmed = query.trim();
@@ -153,7 +162,7 @@ export default function Navbar({ kits = [] }: { kits?: KitItem[] }) {
   return (
     <>
       {/* TOP FIXED NAVBAR (Scroll pe upar hi rahega) */}
-      <header className="fixed inset-x-0 top-0 z-50 px-2.5 pt-2 sm:px-6 sm:pt-3">
+      <header className={`fixed inset-x-0 top-0 z-50 px-2.5 pt-2 sm:px-6 sm:pt-3 transition-transform duration-300 ease-out ${navVisible ? "translate-y-0" : "-translate-y-[calc(100%+1rem)] pointer-events-none"}`}>
         <div
           className={`relative mx-auto flex h-12 max-w-6xl items-center justify-between gap-2 rounded-full border px-2 transition-all duration-300 sm:h-14 sm:px-4 ${
             scrolled
@@ -219,13 +228,13 @@ export default function Navbar({ kits = [] }: { kits?: KitItem[] }) {
           </button>
 
           {/* Right Actions: MORE (UP) + CART */}
-          <div className="relative flex shrink-0 items-center gap-1" ref={moreRef}>
+          <div className="relative flex shrink-0 items-center gap-1">
             <button
               type="button"
-              onClick={() => setMoreOpen((prev) => !prev)}
+              onClick={() => { setMoreOpen(false); window.location.href = "/more"; }}
               aria-expanded={moreOpen}
               aria-haspopup="menu"
-              className="inline-flex h-8 items-center gap-1 rounded-full border border-white/65 bg-transparent/45 px-2.5 text-[11px] font-bold text-[#800020] bg-transparent transition active:scale-95 sm:h-9 sm:px-3 sm:text-xs"
+              className="hidden md:inline-flex h-8 items-center gap-1 rounded-full border border-white/65 bg-transparent/45 px-2.5 text-[11px] font-bold text-[#800020] bg-transparent transition active:scale-95 sm:h-9 sm:px-3 sm:text-xs"
             >
               <LayoutGrid className="size-3.5" />
               <span className="hidden xs:inline sm:inline">More</span>
@@ -261,7 +270,7 @@ export default function Navbar({ kits = [] }: { kits?: KitItem[] }) {
             </Link>
 
             {moreOpen && (
-              <div className="absolute right-0 top-full z-[80] mt-2 w-48 overflow-hidden rounded-2xl border border-black/10 bg-[#FFFDF8] py-1.5 shadow-xl">
+              <div className="fixed bottom-[76px] right-3 z-[80] w-52 overflow-hidden rounded-2xl border border-black/10 bg-[#FFFDF8] py-2 shadow-xl md:absolute md:bottom-auto md:right-0 md:top-full md:mt-2 md:w-48">
                 <Link
                   href="/more"
                   onClick={() => setMoreOpen(false)}
@@ -371,7 +380,11 @@ export default function Navbar({ kits = [] }: { kits?: KitItem[] }) {
   <circle cx="18" cy="20" r="2" />
   <circle cx="8" cy="20" r="2" />
 </svg>
-          <span className="mt-0.5 text-[10px] font-semibold leading-none text-[#111827]">Cart</span>
+          {cartCount > 0 && (
+            <span className="absolute right-1 top-0 z-10 flex h-[17px] min-w-[17px] items-center justify-center rounded-full border-2 border-white bg-[#800020] px-1 text-[9px] font-extrabold leading-none text-white shadow-sm">
+              {cartCount > 99 ? "99+" : cartCount}
+            </span>
+          )}          <span className="mt-0.5 text-[10px] font-semibold leading-none text-[#111827]">Cart</span>
         </Link>
 
         <Link
@@ -384,17 +397,36 @@ export default function Navbar({ kits = [] }: { kits?: KitItem[] }) {
           <span className="mt-0.5">Offer</span>
         </Link>
 
-        <Link
-          href="/contact"
+        <button
+          type="button"
+          onClick={() => { setMoreOpen(false); window.location.href = "/more"; }}
+          aria-expanded={moreOpen}
+          aria-haspopup="menu"
+          aria-label="More options"
           className={`flex h-11 flex-1 flex-col items-center justify-center rounded-2xl text-[10px] font-bold transition ${
-            pathname === "/contact" ? "bg-transparent text-[#800020]" : "text-[#202124]/75"
+            moreOpen || pathname === "/more"
+              ? "bg-[#800020]/[0.07] text-[#800020]"
+              : "text-[#202124]/75"
           }`}
         >
-          <Phone className="size-4" />
-          <span className="mt-0.5">Contact</span>
-        </Link>
-      </nav>
+          <LayoutGrid className="size-4" />
+          <span className="mt-0.5">More</span>
+        </button>      </nav>
 
+      {/* FLOATING CONTACT BUTTON */}
+      <Link
+        href="/contact"
+        aria-label="Contact Rashid Mega Mart"
+        className="fixed bottom-[82px] left-3 z-[60] flex items-center gap-2 rounded-full border border-[#E5B91B] bg-[#F7C928] py-2 pl-2 pr-4 text-xs font-extrabold text-[#202124] shadow-[0_10px_30px_rgba(32,33,36,0.20)] transition hover:scale-105 active:scale-95 md:bottom-6 md:left-auto md:right-6"
+      >
+        <img
+          src="/Whatsapp-3d.svg"
+          alt=""
+          aria-hidden="true"
+          className="size-8 object-contain"
+        />
+        Contact
+      </Link>
       {/* FULL-SCREEN MOBILE-FIRST SEARCH OVERLAY (ALL KITS) */}
       {searchOpen && (
         <div

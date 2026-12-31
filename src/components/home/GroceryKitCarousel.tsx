@@ -243,7 +243,7 @@ export default function GroceryKitCarousel() {
                     }`}
                   >
                     <Image
-                      src="/images/Rashid%20Mega%20Mart%20Grocery%20Bag.png"
+                      src="/hero.png"
                       alt="Rashid Mega Mart grocery kit bag"
                       width={120}
                       height={120}

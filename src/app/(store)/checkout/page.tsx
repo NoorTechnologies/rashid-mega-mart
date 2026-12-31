@@ -1,11 +1,11 @@
 "use client";
 
-import { useState } from "react";
+import { useMemo, useState } from "react";
+import type { FormEvent } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { ArrowLeft, MapPin, ShieldCheck } from "lucide-react";
 import { useCart } from "@/context/CartContext";
-import { getFirstOrderOfferStatus } from "@/lib/offers";
 import { groceryKits } from "@/data/kits";
 
 const WHATSAPP_NUMBER = "918962531603";
@@ -23,66 +23,102 @@ export default function CheckoutPage() {
   const [payment, setPayment] = useState("Cash on Delivery");
   const [error, setError] = useState("");
 
-  function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    setError("");
-
-    const cleanPhone = phone.replace(/\D/g, "");
-
-    if (cleanPhone.length !== 10) {
-      setError("Please enter a valid 10-digit mobile number.");
-      return;
-    }
-
-    if (items.length === 0) {
-      setError("Your cart is empty. Please add a grocery kit first.");
-      return;
-    }
-
-    const orderLines = items
-      .map((cartItem) => {
+  const orderItems = useMemo(
+    () =>
+      items.flatMap((cartItem) => {
         const kit = groceryKits.find(
           (entry) => entry.id === cartItem.kitId
         );
 
-        if (!kit) return null;
+        if (
+          !kit ||
+          !Number.isSafeInteger(cartItem.quantity) ||
+          cartItem.quantity < 1
+        ) {
+          return [];
+        }
 
-        return `• ${kit.name} × ${cartItem.quantity} = ${formatPrice(
-          kit.price * cartItem.quantity
-        )}`;
-      })
-      .filter(Boolean)
-      .join("\n");
+        return [
+          {
+            kit,
+            quantity: cartItem.quantity,
+            lineTotal: kit.price * cartItem.quantity,
+          },
+        ];
+      }),
+    [items]
+  );
+
+  const validSubtotal = orderItems.reduce(
+    (total, item) => total + item.lineTotal,
+    0
+  );
+
+  const validItemCount = orderItems.reduce(
+    (total, item) => total + item.quantity,
+    0
+  );
+
+  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setError("");
+
+    const cleanName = name.trim();
+    const cleanPhone = phone.replace(/\D/g, "");
+    const cleanAddress = address.trim();
+    const cleanLandmark = landmark.trim();
+
+    if (cleanName.length < 2) {
+      setError("Please enter your full name.");
+      return;
+    }
+
+    if (!/^[6-9]\d{9}$/.test(cleanPhone)) {
+      setError("Please enter a valid 10-digit Indian mobile number.");
+      return;
+    }
+
+    if (cleanAddress.length < 10) {
+      setError("Please enter your complete delivery address.");
+      return;
+    }
+
+    if (orderItems.length === 0) {
+      setError("Your cart is empty. Please add a grocery kit first.");
+      return;
+    }
+
+    const orderLines = orderItems.map(
+      ({ kit, quantity, lineTotal }) =>
+        `• ${kit.name}\n  ${quantity} × ${formatPrice(kit.price)} = ${formatPrice(lineTotal)}`
+    );
 
     const message = [
       "🛒 *NEW ORDER REQUEST — RASHID MEGA MART*",
       "",
-      "*Customer Details*",
-      `Name: ${name.trim()}`,
+      "*CUSTOMER DETAILS*",
+      `Name: ${cleanName}`,
       `Mobile: ${cleanPhone}`,
-      `Address: ${address.trim()}`,
-      landmark.trim() ? `Landmark: ${landmark.trim()}` : "",
+      `Address: ${cleanAddress}`,
+      cleanLandmark ? `Landmark: ${cleanLandmark}` : "",
       "",
-      "*Order Details*",
-      orderLines,
+      "*ORDER DETAILS*",
+      ...orderLines,
       "",
-      `*Subtotal: ${formatPrice(subtotal)}*`,
+      `Total Kits: ${validItemCount}`,
+      `*SUBTOTAL: ${formatPrice(validSubtotal)}*`,
       `Payment Preference: ${payment}`,
       "",
-      "Please confirm item availability, delivery charges and final order details.",
-      "I understand that my order will be confirmed only after owner approval.",
+      "Delivery charges and item availability are subject to confirmation by Rashid Mega Mart.",
+      "I understand that this is an order request and my order will be confirmed by the store owner.",
     ]
       .filter(Boolean)
       .join("\n");
 
-    const offerStatus = getFirstOrderOfferStatus(subtotal);
-const offerLine = offerStatus.eligible
-  ? "\nFirst-order offer: ₹50 off, please verify"
-  : "";
-const whatsappUrl =
-      `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(`${message}${offerLine}`)}`;
+    const whatsappUrl =
+      `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`;
 
-    window.location.href = whatsappUrl;
+    window.location.assign(whatsappUrl);
   }
 
   if (!hydrated) {
@@ -96,7 +132,7 @@ const whatsappUrl =
     );
   }
 
-  if (items.length === 0) {
+  if (orderItems.length === 0) {
     return (
       <main className="flex min-h-[60vh] items-center justify-center bg-[#FAF7EF] px-4 py-14">
         <div className="text-center">
@@ -108,7 +144,7 @@ const whatsappUrl =
           </p>
           <Link
             href="/kits"
-            className="mt-6 inline-flex rounded-xl bg-[#168447] px-6 py-3 text-sm font-bold text-white"
+            className="mt-6 inline-flex rounded-xl bg-[#168447] px-6 py-3 text-sm font-bold text-white transition hover:bg-[#106B38]"
           >
             Explore Grocery Kits
           </Link>
@@ -118,11 +154,11 @@ const whatsappUrl =
   }
 
   return (
-    <main className="min-h-screen bg-[#FAF7EF] px-4 py-5 pb-12 sm:py-8">
+    <main className="min-h-screen bg-[#FAF7EF] px-3 py-3 pb-8 sm:px-4 sm:py-6">
       <div className="mx-auto max-w-5xl">
         <Link
           href="/cart"
-          className="inline-flex items-center gap-2 text-sm font-semibold text-[#686868] hover:text-[#168447]"
+          className="inline-flex items-center gap-2 text-sm font-semibold text-[#686868] transition hover:text-[#168447]"
         >
           <ArrowLeft size={17} />
           Back to Cart
@@ -140,17 +176,17 @@ const whatsappUrl =
           </p>
         </div>
 
-        <div className="mt-5 grid items-start gap-4 sm:gap-6 lg:grid-cols-[1fr_340px]">
+        <div className="mt-3 grid items-start gap-3 sm:mt-5 sm:gap-5 lg:grid-cols-[1fr_340px]">
           <form
             onSubmit={handleSubmit}
-            className="space-y-4 rounded-2xl border border-[#E9E2D5] bg-white p-4 sm:space-y-5 sm:p-7"
+            className="space-y-3 rounded-2xl border border-[#E9E2D5] bg-white p-3 sm:space-y-4 sm:p-6"
           >
             <section>
               <h2 className="text-lg font-extrabold text-[#202124]">
                 Delivery Information
               </h2>
 
-              <div className="mt-5 space-y-4">
+              <div className="mt-3 space-y-3">
                 <div>
                   <label htmlFor="customer-name" className="mb-2 block text-sm font-bold text-[#202124]">
                     Full Name *
@@ -160,6 +196,7 @@ const whatsappUrl =
                     value={name}
                     onChange={(event) => setName(event.target.value)}
                     required
+                    minLength={2}
                     maxLength={80}
                     autoComplete="name"
                     placeholder="Enter your full name"
@@ -180,11 +217,16 @@ const whatsappUrl =
                       setPhone(event.target.value.replace(/\D/g, "").slice(0, 10))
                     }
                     required
+                    minLength={10}
                     maxLength={10}
                     autoComplete="tel"
                     placeholder="10-digit mobile number"
+                    aria-describedby="phone-help"
                     className="min-h-12 w-full rounded-xl border border-[#E9E2D5] bg-[#FAF7EF] px-4 text-sm text-[#202124] outline-none transition focus:border-[#168447] focus:ring-2 focus:ring-[#168447]/10"
                   />
+                  <p id="phone-help" className="mt-1 text-xs text-[#686868]">
+                    Enter your 10-digit Indian mobile number.
+                  </p>
                 </div>
 
                 <div>
@@ -196,6 +238,7 @@ const whatsappUrl =
                     value={address}
                     onChange={(event) => setAddress(event.target.value)}
                     required
+                    minLength={10}
                     maxLength={400}
                     rows={3}
                     autoComplete="street-address"
@@ -226,11 +269,11 @@ const whatsappUrl =
               <h2 className="text-lg font-extrabold text-[#202124]">
                 Payment Preference
               </h2>
-              <div className="mt-4 grid gap-3 sm:grid-cols-2">
+              <div className="mt-3 grid gap-2 sm:grid-cols-2">
                 {["Cash on Delivery", "UPI on Delivery"].map((option) => (
                   <label
                     key={option}
-                    className={`flex cursor-pointer items-center gap-3 rounded-xl border p-4 text-sm font-bold transition ${
+                    className={`flex cursor-pointer items-center gap-3 rounded-xl border p-3 text-sm font-bold transition ${
                       payment === option
                         ? "border-[#168447] bg-[#F0F7F0] text-[#106B38]"
                         : "border-[#E9E2D5] text-[#202124]"
@@ -263,12 +306,18 @@ const whatsappUrl =
               type="submit"
               className="flex min-h-13 w-full items-center justify-center gap-2 rounded-xl bg-[#168447] px-5 py-3.5 text-sm font-extrabold text-white transition hover:bg-[#106B38] active:scale-[0.99]"
             >
-              <Image src="/Whatsapp-3d.svg" alt="WhatsApp" width={22} height={22} />
+              <Image
+                src="/Whatsapp-3d.svg"
+                alt=""
+                aria-hidden="true"
+                width={22}
+                height={22}
+              />
               Send Order on WhatsApp
             </button>
 
             <p className="text-center text-xs leading-5 text-[#686868]">
-              Your WhatsApp app will open with your order details. You must send the message to submit your request.
+              WhatsApp will open with your order details. You must send the message to submit your request.
             </p>
           </form>
 
@@ -277,36 +326,28 @@ const whatsappUrl =
               Order Summary
             </h2>
 
-            <div className="mt-5 space-y-4">
-              {items.map((cartItem) => {
-                const kit = groceryKits.find(
-                  (entry) => entry.id === cartItem.kitId
-                );
-
-                if (!kit) return null;
-
-                return (
-                  <div key={cartItem.kitId} className="flex justify-between gap-3">
-                    <div>
-                      <p className="text-sm font-bold text-[#202124]">
-                        {kit.name}
-                      </p>
-                      <p className="mt-1 text-xs text-[#686868]">
-                        Qty: {cartItem.quantity}
-                      </p>
-                    </div>
-                    <span className="shrink-0 text-sm font-bold text-[#202124]">
-                      {formatPrice(kit.price * cartItem.quantity)}
-                    </span>
+            <div className="mt-3 space-y-3">
+              {orderItems.map(({ kit, quantity, lineTotal }) => (
+                <div key={kit.id} className="flex justify-between gap-3">
+                  <div className="min-w-0">
+                    <p className="text-sm font-bold text-[#202124]">
+                      {kit.name}
+                    </p>
+                    <p className="mt-1 text-xs text-[#686868]">
+                      Qty: {quantity}
+                    </p>
                   </div>
-                );
-              })}
+                  <span className="shrink-0 text-sm font-bold text-[#202124]">
+                    {formatPrice(lineTotal)}
+                  </span>
+                </div>
+              ))}
             </div>
 
-            <div className="mt-5 flex justify-between border-t border-[#E9E2D5] pt-4">
+            <div className="mt-3 flex justify-between border-t border-[#E9E2D5] pt-3">
               <span className="font-bold text-[#202124]">Subtotal</span>
               <span className="text-xl font-extrabold text-[#800020]">
-                {formatPrice(subtotal)}
+                {formatPrice(validSubtotal)}
               </span>
             </div>
 
@@ -314,24 +355,29 @@ const whatsappUrl =
               Delivery charges and final availability will be confirmed by the store.
             </p>
 
-            <div className="mt-5 flex gap-3 rounded-xl bg-[#F0F7F0] p-3">
+            <div className="mt-3 flex gap-2 rounded-xl bg-[#F0F7F0] p-2.5">
               <ShieldCheck size={20} className="shrink-0 text-[#168447]" />
               <p className="text-xs leading-5 text-[#106B38]">
                 Your order is subject to confirmation by Rashid Mega Mart.
               </p>
             </div>
 
-            <div className="mt-3 flex gap-3 rounded-xl bg-[#FAF7EF] p-3">
+            <div className="mt-2 flex gap-2 rounded-xl bg-[#FAF7EF] p-2.5">
               <MapPin size={20} className="shrink-0 text-[#800020]" />
               <p className="text-xs leading-5 text-[#686868]">
                 Serving Rewa and nearby areas.
               </p>
             </div>
+
+            <Link
+              href="/cart"
+              className="mt-4 block text-center text-xs font-bold text-[#168447] hover:text-[#106B38]"
+            >
+              Edit cart items
+            </Link>
           </aside>
         </div>
       </div>
     </main>
   );
 }
-
-
