@@ -62,10 +62,10 @@ export const groceryKits: GroceryKit[] = [
     id: "kit-8099",
     slug: "kit-8099",
     name: "Mega Family Grocery Kit",
-    price: 8099,
+    price: 9199,
     mrp: 9318,
-    savings: 1219,
-    description: "Save ₹1,219 (MRP ₹9,318) — Full monthly family & household kit.",
+    savings: 119,
+    description: "Save ₹119 (MRP ₹9,318) — Full monthly family & household kit.",
     items: [
       { name: "Rice", quantity: "26 KG" },
       { name: "Dal", quantity: "15 KG" },
